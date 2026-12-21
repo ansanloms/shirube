@@ -216,6 +216,29 @@ test("ItineraryEventSchema: JSCalendar 側が検査するプロパティの誤�
   expect(keys(ItineraryEventSchema, null)).toEqual([[]]);
 });
 
+const messages = (value: unknown): string[] =>
+  (v.safeParse(ItineraryEventSchema, value).issues ?? []).map(
+    (issue) => `${(issue.path ?? []).map((item) => String(item.key)).join(".")}: ${issue.message}`,
+  );
+
+test.each(["uid", "updated"])(
+  "ItineraryEventSchema: %s が無ければ Must be set. が 1 件だけ出る",
+  (key) => {
+    expect(messages(withoutKey(stay, key))).toEqual([`${key}: Must be set.`]);
+  },
+);
+
+test("ItineraryEventSchema: uid と updated の値の誤りのメッセージは変わらない", () => {
+  expect(messages({ ...stay, uid: 1 })).toEqual([
+    "uid: Invalid type: Expected string but received 1",
+  ]);
+  expect(messages({ ...stay, uid: "" })).toEqual(["uid: Must not be empty."]);
+  expect(messages({ ...stay, updated: "2024-05-01T00:00:00" })).toEqual([
+    "updated: Must be in the format YYYY-MM-DDTHH:MM:SSZ.",
+    "updated: Must be an existing date and time.",
+  ]);
+});
+
 test("ItineraryEvent の型は必須のプロパティを undefined なしの型にする", () => {
   expectTypeOf<ItineraryEvent["timeZone"]>().toEqualTypeOf<string>();
   expectTypeOf<ItineraryEvent["title"]>().toEqualTypeOf<string>();

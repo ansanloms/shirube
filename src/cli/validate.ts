@@ -1,4 +1,4 @@
-import { checkItinerary } from "../itinerary/load.ts";
+import { checkItinerary, messageOf } from "../itinerary/check.ts";
 
 export type ValidateIo = {
   readFile: (path: string) => string;
@@ -12,9 +12,6 @@ const usage = [
   "<file> は旅程の JSON ファイル。- を指定すると標準入力を読む。",
   "すべて通れば終了コード 0、通らないものがあれば 1、引数の誤りは 2。",
 ];
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 const isControl = (code: number): boolean =>
   code <= 0x1f ||
@@ -34,15 +31,15 @@ const escapeControls = (line: string): string =>
 const stripBom = (text: string): string => (text.startsWith("\uFEFF") ? text.slice(1) : text);
 
 const validate = (args: string[], io: ValidateIo): ValidateResult => {
+  if (args.includes("--help")) {
+    return { code: 0, stdout: usage, stderr: [] };
+  }
   if (typeof Temporal === "undefined") {
     return {
       code: 2,
       stdout: [],
       stderr: ["この Node は Temporal に対応していません。Node 26 以上で実行してください。"],
     };
-  }
-  if (args.length === 1 && args[0] === "--help") {
-    return { code: 0, stdout: usage, stderr: [] };
   }
   const unknownOption = args.find((arg) => arg.startsWith("-") && arg !== "-");
   if (args.length === 0 || unknownOption !== undefined) {

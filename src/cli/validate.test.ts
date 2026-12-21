@@ -1,31 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
+import { checkpoint, group, stay } from "../itinerary/fixtures.ts";
 import { runValidate } from "./validate.ts";
 
-const checkpoint = {
-  "@type": "Event",
-  uid: "7c1b2a40-5e0d-4f6a-9b3c-1d2e3f4a5b6c",
-  updated: "2024-05-01T00:00:00Z",
-  title: "山頂",
-  start: "2024-05-03T09:00:00",
-  timeZone: "Asia/Tokyo",
-  keywords: { checkpoint: true },
-};
-const stay = {
-  ...checkpoint,
-  uid: "0e9d8c7b-6a5f-4e3d-8c2b-1a0f9e8d7c6b",
-  title: "駐車場",
-  start: "2024-05-03T10:00:00",
-  duration: "PT1H",
-  keywords: { stay: true },
-};
-const group = {
-  "@type": "Group",
-  version: "2.0",
-  uid: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
-  updated: "2024-05-01T00:00:00Z",
-  title: "山登り",
-  entries: [checkpoint, stay],
-};
 const duplicated = { ...group, entries: [checkpoint, { ...stay, uid: checkpoint.uid }] };
 
 const io = (files: Record<string, string>, stdin = "") => ({
@@ -93,16 +69,41 @@ describe("runValidate", () => {
     const result = runValidate([], io({}));
     expect(result.code).toBe(2);
     expect(result.stdout).toEqual([]);
-    expect(result.stderr[0]).toMatch(/^使い方: /);
-    expect(result.stderr.length).toBeLessThanOrEqual(3);
+    expect(result.stderr).toHaveLength(3);
+    expect(result.stderr[0]).toBe("使い方: node validate.mjs <file>...");
   });
 
   test("--help は使い方を標準出力に出して 0 を返す", () => {
     const result = runValidate(["--help"], io({}));
     expect(result.code).toBe(0);
     expect(result.stderr).toEqual([]);
-    expect(result.stdout[0]).toMatch(/^使い方: /);
-    expect(result.stdout.length).toBeLessThanOrEqual(3);
+    expect(result.stdout).toHaveLength(3);
+    expect(result.stdout[0]).toBe("使い方: node validate.mjs <file>...");
+  });
+
+  test.each([[["a.json", "--help"]], [["--bogus", "--help"]], [["--help", "a.json", "-x"]]])(
+    "--help が 1 つでもあれば %j でも使い方を出して 0 を返し、ファイルを読まない",
+    (args) => {
+      const readFile = vi.fn(() => JSON.stringify(group));
+      const result = runValidate(args, { readFile, readStdin: () => "" });
+      expect(result.code).toBe(0);
+      expect(result.stderr).toEqual([]);
+      expect(result.stdout).toHaveLength(3);
+      expect(result.stdout[0]).toBe("使い方: node validate.mjs <file>...");
+      expect(readFile).not.toHaveBeenCalled();
+    },
+  );
+
+  test("Temporal が無い Node でも --help は使い方を出して 0 を返す", () => {
+    vi.stubGlobal("Temporal", undefined);
+    try {
+      const result = runValidate(["--help"], io({}));
+      expect(result.code).toBe(0);
+      expect(result.stderr).toEqual([]);
+      expect(result.stdout[0]).toBe("使い方: node validate.mjs <file>...");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test("未知のオプションは使い方を標準エラー出力に出して 2 を返す", () => {
@@ -171,6 +172,7 @@ describe("runValidate", () => {
       entries: [{ ...checkpoint, links: { "l\nm": link } }, stay],
     };
     const result = runValidate(["a.json"], io({ "a.json": JSON.stringify(withLinks) }));
+    expect(result.stderr.length).toBeGreaterThanOrEqual(1);
     for (const line of [...result.stdout, ...result.stderr]) {
       expect(line).not.toContain("\n");
     }

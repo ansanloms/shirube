@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { KINDS } from "./event.ts";
-import { checkItinerary } from "./load.ts";
+import { checkItinerary } from "./check.ts";
+import { type ItineraryEvent, KINDS } from "./event.ts";
 
 const template: unknown = JSON.parse(
   readFileSync(new URL("../../skills/shirube/assets/itinerary.json", import.meta.url), "utf-8"),
 );
 
-const entries = (): Record<string, unknown>[] => {
+const entries = (): ItineraryEvent[] => {
   const result = checkItinerary(template);
   if (result.type !== "ok") {
     throw new Error("template is not valid");
   }
-  return result.group.entries as Record<string, unknown>[];
+  return result.group.entries;
 };
 
 describe("旅程のテンプレート", () => {
@@ -21,9 +21,7 @@ describe("旅程のテンプレート", () => {
   });
 
   test("種別 5 つが全部出てくる", () => {
-    const kinds = new Set(
-      entries().flatMap((entry) => Object.keys(entry.keywords as Record<string, true>)),
-    );
+    const kinds = new Set(entries().flatMap((entry) => Object.keys(entry.keywords)));
     for (const kind of KINDS) {
       expect(kinds.has(kind)).toBe(true);
     }
@@ -35,8 +33,8 @@ describe("旅程のテンプレート", () => {
 
   test("座標つきの場所がある", () => {
     const found = entries().some((entry) =>
-      Object.values((entry.locations ?? {}) as Record<string, { coordinates?: string }>).some(
-        (location) => location.coordinates?.startsWith("geo:"),
+      Object.values(entry.locations ?? {}).some((location) =>
+        location.coordinates?.startsWith("geo:"),
       ),
     );
     expect(found).toBe(true);
@@ -44,9 +42,7 @@ describe("旅程のテンプレート", () => {
 
   test("座標の無い場所だけを持つ Event がある", () => {
     const found = entries().some((entry) => {
-      const locations = Object.values(
-        (entry.locations ?? {}) as Record<string, { coordinates?: string }>,
-      );
+      const locations = Object.values(entry.locations ?? {});
       return (
         locations.length > 0 && locations.every((location) => location.coordinates === undefined)
       );

@@ -72,12 +72,8 @@ const TimeOfDaySchema = v.pipe(
 
 const itineraryEntries = v.looseObject(
   {
-    uid: v.exactOptional(
-      v.pipe(
-        v.custom<string>(() => true),
-        v.check(isNotEmpty, "Must not be empty."),
-      ),
-    ),
+    uid: v.pipe(requiredEntry<string>(), v.check(isNotEmpty, "Must not be empty.")),
+    updated: requiredEntry<string>(),
     title: v.pipe(requiredEntry<string>(), v.check(isNotEmpty, "Must not be empty.")),
     start: requiredEntry<string>(),
     timeZone: requiredEntry<string>(),
@@ -94,11 +90,33 @@ const itineraryEntries = v.looseObject(
 const isObjectInput = (input: unknown): boolean =>
   typeof input === "object" && input !== null && !Array.isArray(input);
 
+const REQUIRED_BY_JSCALENDAR = ["uid", "updated"] as const;
+const PLACEHOLDERS: Readonly<Record<(typeof REQUIRED_BY_JSCALENDAR)[number], string>> = {
+  uid: "",
+  updated: "1970-01-01T00:00:00Z",
+};
+
+const fillMissing = (input: Record<string, unknown>): Record<string, unknown> => {
+  const filled = { ...input };
+  for (const key of REQUIRED_BY_JSCALENDAR) {
+    if (!Object.hasOwn(filled, key)) {
+      filled[key] = PLACEHOLDERS[key];
+    }
+  }
+  return filled;
+};
+
+const GroupEntryWithoutRequired = v.pipe(
+  v.custom<Record<string, unknown>>(isObjectInput),
+  v.transform(fillMissing),
+  GroupEntryEventSchema,
+);
+
 const lenientForNonObject = v.custom<v.InferOutput<typeof itineraryEntries>>(() => true);
 
 export const ItineraryEventSchema = v.pipe(
   v.intersect([
-    GroupEntryEventSchema,
+    v.lazy((input) => (isObjectInput(input) ? GroupEntryWithoutRequired : GroupEntryEventSchema)),
     v.lazy((input) => (isObjectInput(input) ? itineraryEntries : lenientForNonObject)),
   ]),
   v.forward(
