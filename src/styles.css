@@ -151,7 +151,12 @@ body {
 }
 
 .map-view {
-  height: 45vh;
+  position: fixed;
+  inset: 0;
+}
+
+.viewer-sheet-handle {
+  display: none;
 }
 
 .map-pin-icon {
@@ -194,13 +199,71 @@ body {
   outline-offset: 2px;
 }
 
-@media (min-width: 48rem) {
-  .map-view {
-    position: fixed;
-    inset: 0;
-    height: auto;
+@media not (min-width: 48rem) {
+  .timeline-pin {
+    min-width: 1.75rem;
+    height: 1.75rem;
   }
 
+  .timeline {
+    padding-top: 0.25rem;
+  }
+
+  .viewer-panel {
+    position: fixed;
+    z-index: 1100;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    box-sizing: border-box;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: #fff;
+    box-shadow: 0 -2px 12px rgb(0 0 0 / 0.3);
+  }
+
+  .viewer-panel[data-open="true"] {
+    height: 60vh;
+    height: 60dvh;
+    overflow-y: auto;
+  }
+
+  .viewer-panel[data-open="false"] {
+    height: 4.5rem;
+    overflow: hidden;
+  }
+
+  .viewer-sheet-handle {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .viewer-sheet-handle::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 0.25rem;
+    margin: 0 auto;
+    border-radius: 999px;
+    background: #888;
+  }
+
+  .viewer-sheet-handle:focus-visible {
+    outline: 2px solid #333;
+    outline-offset: -2px;
+  }
+}
+
+@media (min-width: 48rem) {
   .viewer-panel {
     position: fixed;
     z-index: 1100;
