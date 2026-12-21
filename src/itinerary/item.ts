@@ -12,6 +12,7 @@ export type ItineraryItem = {
   location:
     | { name: string | undefined; position: { latitude: number; longitude: number } | undefined }
     | undefined;
+  links: { title: string; href: string }[];
 };
 
 const timeOf = (event: ItineraryEvent): ItineraryItem["time"] => {
@@ -52,12 +53,24 @@ const locationOf = ({ locations, mainLocationId }: ItineraryEvent): ItineraryIte
       };
 };
 
+const isWebUrl = (href: string): boolean =>
+  URL.canParse(href) && ["http:", "https:"].includes(new URL(href).protocol);
+
+const linksOf = ({ links }: ItineraryEvent): ItineraryItem["links"] =>
+  Object.entries(links ?? {})
+    .filter(([, link]) => isWebUrl(link.href))
+    .map(([key, link]) => ({
+      title: link.title === undefined || link.title === "" ? key : link.title,
+      href: new URL(link.href).href,
+    }));
+
 const toItineraryItem = (event: ItineraryEvent): ItineraryItem => ({
   uid: event.uid,
   title: event.title,
   kind: KINDS.filter((kind) => Object.hasOwn(event.keywords, kind))[0],
   time: timeOf(event),
   location: locationOf(event),
+  links: linksOf(event),
 });
 
 export const toItineraryItems = (group: ItineraryGroup): ItineraryItem[] =>

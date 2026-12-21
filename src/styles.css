@@ -1,0 +1,126 @@
+:root {
+  --day-color-0: #0072b2;
+  --day-color-1: #b34a00;
+  --day-color-2: #007a59;
+  --day-color-3: #a8457f;
+  --day-color-4: #7a5cc4;
+  --day-color-5: #8a6d00;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #333;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.page {
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.timeline-title {
+  margin: 0 0 1.5rem;
+  font-size: 1.5rem;
+}
+
+.timeline-day {
+  margin-bottom: 2rem;
+}
+
+.timeline-day[data-color="0"] {
+  --day-color: var(--day-color-0);
+}
+.timeline-day[data-color="1"] {
+  --day-color: var(--day-color-1);
+}
+.timeline-day[data-color="2"] {
+  --day-color: var(--day-color-2);
+}
+.timeline-day[data-color="3"] {
+  --day-color: var(--day-color-3);
+}
+.timeline-day[data-color="4"] {
+  --day-color: var(--day-color-4);
+}
+.timeline-day[data-color="5"] {
+  --day-color: var(--day-color-5);
+}
+
+.timeline-day-heading {
+  margin: 0 0 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 0.35rem solid var(--day-color);
+  font-size: 1.15rem;
+}
+
+.timeline-rows,
+.timeline-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.timeline-row[data-kind="move"] {
+  padding-left: 1.5rem;
+  color: #666;
+}
+
+.timeline-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.timeline-kind {
+  padding: 0 0.4rem;
+  border: 1px solid #bbb;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.timeline-item-title {
+  font-weight: bold;
+}
+
+.timeline-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  box-sizing: border-box;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--day-color);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.timeline-location {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.timeline-links a {
+  color: #0b57d0;
+  text-decoration: underline;
+}
