@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { expect, test } from "vitest";
-import { LinkSchema, LocationSchema, RelationSchema } from "./objects.ts";
+import { LocationSchema } from "./location.ts";
 
 const label = (value: unknown): string => {
   const text = JSON.stringify(value) ?? String(value);
@@ -24,101 +24,6 @@ const defineCases = (
     });
   }
 };
-
-// draft 1.5.11
-defineCases(
-  "LinkSchema",
-  LinkSchema,
-  [
-    { href: "https://example.com/a.png" },
-    { "@type": "Link", href: "https://example.com/a.png" },
-    { href: "data:text/plain;base64,SGVsbG8=" },
-    { href: "tel:+1-555-555-5555" },
-    { href: "a:" },
-    { href: "A1+-.:x" },
-    { href: "https://example.com/", contentType: "image/png", size: 0, title: "地図" },
-    { href: "https://example.com/", size: 2 ** 53 - 1 },
-    { href: "https://example.com/", rel: "enclosure" },
-    { href: "https://example.com/", rel: "icon", display: {} },
-    { href: "https://example.com/", rel: "icon", display: { badge: true, "example.com:x": true } },
-    { href: "https://example.com/", "example.com:foo": 1 },
-    { href: "https://example.com/", cid: "x" },
-  ],
-  [
-    {},
-    { "@type": "Link" },
-    { "@type": "Relation", href: "https://example.com/" },
-    { "@type": "link", href: "https://example.com/" },
-    { href: 1 },
-    { href: "" },
-    { href: "example.com/a" },
-    { href: "1a:b" },
-    { href: "-a:b" },
-    { href: "a_b:c" },
-    { href: " https://example.com/" },
-    { href: "https//example.com/" },
-    { href: "https://example.com/", contentType: 1 },
-    { href: "https://example.com/", size: -1 },
-    { href: "https://example.com/", size: 1.5 },
-    { href: "https://example.com/", size: 2 ** 53 },
-    { href: "https://example.com/", size: "1" },
-    { href: "https://example.com/", rel: 1 },
-    { href: "https://example.com/", title: 1 },
-    { href: "https://example.com/", display: { badge: true } },
-    { href: "https://example.com/", rel: "enclosure", display: { badge: true } },
-    { href: "https://example.com/", rel: "icon", display: { badge: false } },
-    { href: "https://example.com/", rel: "icon", display: { badge: 1 } },
-    { href: "https://example.com/", rel: "icon", display: [] },
-    { href: "https://example.com/", rel: "icon", display: "badge" },
-    { href: "https://example.com/", rel: "icon", display: { constructor: 1 } },
-    null,
-    "https://example.com/",
-    [],
-    [1],
-    ["x"],
-    Object.assign([], { href: "a:b" }),
-  ],
-);
-
-// draft 1.5.10・5.8
-defineCases(
-  "RelationSchema",
-  RelationSchema,
-  [
-    {},
-    { "@type": "Relation" },
-    { relation: {} },
-    { relation: { next: true } },
-    { relation: { first: true } },
-    { relation: { first: true, parent: true, "example.com:x": true } },
-    { "@type": "Relation", relation: { child: true }, "example.com:foo": 1 },
-  ],
-  [
-    { "@type": "Link" },
-    { "@type": "relation" },
-    { relation: { next: false } },
-    { relation: { next: "true" } },
-    { relation: { next: 1 } },
-    { relation: [] },
-    { relation: [true] },
-    { relation: "next" },
-    { relation: null },
-    { relation: { constructor: 1 } },
-    JSON.parse('{"relation": {"__proto__": 1}}'),
-    null,
-    "Relation",
-    [],
-    [1],
-    ["x"],
-  ],
-);
-
-test("RelationSchema: relation の __proto__ と constructor は値を検査する", () => {
-  const accepted = JSON.parse('{"relation": {"__proto__": true, "constructor": true}}');
-  expect(v.safeParse(RelationSchema, accepted).success).toBe(true);
-  const rejected = JSON.parse('{"relation": {"constructor": false}}');
-  expect(v.safeParse(RelationSchema, rejected).success).toBe(false);
-});
 
 const link = { href: "https://example.com/a.png" };
 
@@ -215,12 +120,6 @@ test("LocationSchema: locationTypes の Token は registry の値で、__proto__
 });
 
 test("looseObject: 未知のプロパティとベンダー拡張が出力に残る", () => {
-  const link = { href: "https://example.com/", "example.com:foo": 1, cid: "x" };
-  expect(v.safeParse(LinkSchema, link).output).toEqual(link);
-
-  const relation = { relation: { next: true }, "example.com:foo": { a: 1 } };
-  expect(v.safeParse(RelationSchema, relation).output).toEqual(relation);
-
   const location = {
     name: "x",
     "example.com:foo": [1, 2],
