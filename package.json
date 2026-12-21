@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:cli": "vite build --config vite.cli.config.ts",
     "preview": "vite preview",
     "lint": "oxlint && oxfmt --check && tsc --noEmit",
     "fix": "oxlint --fix && oxfmt",
@@ -20,6 +21,7 @@
   "devDependencies": {
     "@tanstack/router-plugin": "1.170.1",
     "@types/leaflet": "1.9.23",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",

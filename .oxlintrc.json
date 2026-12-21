@@ -23,5 +23,10 @@
       { "types": { "Date": "Date は使わない。Temporal を使う。" } }
     ]
   },
-  "ignorePatterns": ["**/dist/**", "src/routeTree.gen.ts", "node_modules/**"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "src/routeTree.gen.ts",
+    "node_modules/**",
+    "skills/shirube/scripts/validate.mjs"
+  ]
 }

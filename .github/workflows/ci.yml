@@ -38,6 +38,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Verify bundled CLI
+        run: |
+          npm run build:cli
+          git status --porcelain -- skills/shirube/scripts
+          test -z "$(git status --porcelain -- skills/shirube/scripts)"
+
       # ビルドで src/routeTree.gen.ts が変わる場合、コミットされた生成物が古い
       - name: Check for uncommitted changes
         run: git diff --exit-code
