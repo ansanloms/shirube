@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.cli.config.ts",
     "build:cli": "vite build --config vite.cli.config.ts",
     "preview": "vite preview",
     "lint": "oxlint && oxfmt --check && tsc --noEmit",
