@@ -140,7 +140,7 @@ Event の場所は `locations` に書き、地図に出す場所を `mainLocatio
 
 ビューワでの扱いは次のとおり。
 
-- `mainLocationId` が指す場所を使う。`mainLocationId` が無ければ、`locations` に最初に書いた場所を使う。
+- `mainLocationId` が指す場所を使う。`mainLocationId` が無ければ、`locations` に最初に書いた場所を使う。ただし `"1"` のように整数として読めるキーは、書いた順に関係なく先に並ぶ。
 - 使う場所に座標があれば、地図にピンが立つ。無ければ、タイムラインに `name` だけが出る。
 - 使う場所以外の場所はどこにも表示しない。
 
@@ -180,7 +180,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/validate.mjs" trip.json
 
 - 引数に `-` を書くと、標準入力を読む。複数のファイルを並べてよい。
 - 実行には Node 26 以上が要る。
-- 終了コードは全部通れば 0、通らないファイルがあれば 1、使い方の誤りは 2 である。
+- 終了コードは全部通れば 0、通らないファイルがあれば 1、使い方の誤りは 2 である。Temporal に対応していない Node で実行したときも 2 になる。
 - 通ると `ok: trip.json (Event 10 件)` と出る。
 - 通らないと、誤りを 1 件 1 行で出す。行の形は `<ファイル>: <場所>: <メッセージ>` である。
 
@@ -195,7 +195,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/validate.mjs" trip.json
 
 ### 検査が見ないもの
 
-- プロパティ名の綴り。知らないプロパティは誤りにならず、読み飛ばされる。`description` を `descripton` と書いても検査を通る。必須のプロパティの綴りを誤ったときだけ、`Must be set.` で落ちる。
+- プロパティ名の綴り。知らないプロパティは誤りにならず、読み飛ばされる。`description` を `descripton` と書いても検査を通る。必須のプロパティの綴りを誤ったときだけ、そのプロパティが無いものとして落ちる。メッセージは `Must be set.` で、Event の `@type` だけは `Invalid key: Expected "@type" but received undefined` になる。
 - 内容の正しさ。座標がその場所を指しているか、時刻がつながっているか、`move` の `duration` が実際の所要時間かは見ない。
 
 ## ビューワで開く
