@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { expect, expectTypeOf, test } from "vitest";
 import { ItineraryGroupSchema } from "./group.ts";
 import { type ItineraryItem, toItineraryItems } from "./item.ts";
-import { KIND_LABELS, dayLabel, timeLabel, toTimelineDays } from "./timeline.ts";
+import { KIND_LABELS, dayLabel, timeLabel, toPins, toTimelineDays } from "./timeline.ts";
 
 const base = {
   "@type": "Event",
@@ -194,6 +194,57 @@ test("toTimelineDays: 入力を書き換えない", () => {
   const before = describe(items);
   toTimelineDays(items);
   expect(describe(items)).toEqual(before);
+});
+
+test("toPins: 座標のある行だけを表示順に並べ、pin は toTimelineDays と一致する", () => {
+  const days = toTimelineDays(
+    itemsOf(
+      timed("d2-pin", "2024-05-04T09:00:00", withPosition),
+      timed("d1-none", "2024-05-03T10:00:00"),
+      timed("d1-name-only", "2024-05-03T11:00:00", { locations: { a: { name: "名前だけ" } } }),
+      timed("d1-pin", "2024-05-03T08:00:00", withPosition),
+    ),
+  );
+  const pins = toPins(days);
+  expect(pins.map((pin) => pin.pin)).toEqual([1, 2]);
+  expect(pins.map((pin) => pin.title)).toEqual(["d1-pin", "d2-pin"]);
+});
+
+test("toPins: colorIndex・label・座標・locationName を行から引く", () => {
+  const pins = toPins(
+    toTimelineDays(
+      itemsOf(
+        timed("a", "2024-05-03T09:00:00", { duration: "PT1H", ...withPosition }),
+        timed("b", "2024-05-04T10:30:00", {
+          locations: { a: { coordinates: "geo:35.6,139.0" } },
+        }),
+      ),
+    ),
+  );
+  expect(pins).toEqual([
+    {
+      pin: 1,
+      colorIndex: 0,
+      latitude: 35.6,
+      longitude: 139,
+      title: "a",
+      label: "09:00–10:00",
+      locationName: "地点",
+    },
+    {
+      pin: 2,
+      colorIndex: 1,
+      latitude: 35.6,
+      longitude: 139,
+      title: "b",
+      label: "10:30",
+      locationName: undefined,
+    },
+  ]);
+});
+
+test("toPins: 空配列", () => {
+  expect(toPins([])).toEqual([]);
 });
 
 test("型: toTimelineDays", () => {
