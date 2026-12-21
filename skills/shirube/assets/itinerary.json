@@ -1,0 +1,136 @@
+{
+  "@type": "Group",
+  "version": "2.0",
+  "uid": "itinerary-template",
+  "title": "秋の山歩き (テンプレート)",
+  "entries": [
+    {
+      "@type": "Event",
+      "uid": "e01",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "宿の予約を確かめる",
+      "start": "2026-10-09T00:00:00",
+      "timeZone": "Asia/Tokyo",
+      "duration": "P1D",
+      "showWithoutTime": true,
+      "keywords": { "task": true }
+    },
+    {
+      "@type": "Event",
+      "uid": "e02",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "1 日目 登山",
+      "start": "2026-10-10T00:00:00",
+      "timeZone": "Asia/Tokyo",
+      "duration": "P1D",
+      "showWithoutTime": true,
+      "keywords": { "day": true }
+    },
+    {
+      "@type": "Event",
+      "uid": "e03",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "出発",
+      "start": "2026-10-10T06:00:00",
+      "timeZone": "Asia/Tokyo",
+      "keywords": { "checkpoint": true },
+      "locations": {
+        "1": { "@type": "Location", "name": "あおば駅", "coordinates": "geo:35.6896,139.7006" }
+      },
+      "mainLocationId": "1"
+    },
+    {
+      "@type": "Event",
+      "uid": "e04",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "あおば駅 → 登山口",
+      "start": "2026-10-10T06:00:00",
+      "timeZone": "Asia/Tokyo",
+      "duration": "PT2H",
+      "keywords": { "move": true },
+      "links": {
+        "route": { "@type": "Link", "href": "https://example.com/route", "title": "経路" }
+      }
+    },
+    {
+      "@type": "Event",
+      "uid": "e05",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "山頂で昼食",
+      "start": "2026-10-10T11:00:00",
+      "timeZone": "Asia/Tokyo",
+      "duration": "PT50M",
+      "keywords": { "stay": true },
+      "locations": {
+        "1": {
+          "@type": "Location",
+          "name": "みどり岳の山頂",
+          "coordinates": "geo:35.6560,139.0190"
+        }
+      },
+      "mainLocationId": "1"
+    },
+    {
+      "@type": "Event",
+      "uid": "e06",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "分岐",
+      "start": "2026-10-10T13:00:00",
+      "timeZone": "Asia/Tokyo",
+      "keywords": { "checkpoint": true },
+      "ansanloms.org:cutoff": { "time": "13:00", "action": "来た道を戻る" },
+      "locations": {
+        "1": { "@type": "Location", "name": "ひがし分岐", "coordinates": "geo:35.6480,139.0300" }
+      },
+      "mainLocationId": "1"
+    },
+    {
+      "@type": "Event",
+      "uid": "e07",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "宿に泊まる",
+      "start": "2026-10-10T16:00:00",
+      "timeZone": "Asia/Tokyo",
+      "duration": "PT17H",
+      "keywords": { "stay": true },
+      "ansanloms.org:deadline": "17:00",
+      "locations": { "1": { "@type": "Location", "name": "たにあいの宿" } },
+      "mainLocationId": "1",
+      "links": {
+        "source": { "@type": "Link", "href": "https://example.com/inn", "title": "宿のページ" }
+      }
+    },
+    {
+      "@type": "Event",
+      "uid": "e08",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "2 日目 観光と帰り",
+      "start": "2026-10-11T00:00:00",
+      "timeZone": "Asia/Tokyo",
+      "duration": "P1D",
+      "showWithoutTime": true,
+      "keywords": { "day": true }
+    },
+    {
+      "@type": "Event",
+      "uid": "e09",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "昼食",
+      "start": "2026-10-11T12:00:00",
+      "timeZone": "Asia/Tokyo",
+      "duration": "PT1H",
+      "keywords": { "stay": true },
+      "ansanloms.org:proposed": "湖畔の店から選ぶ"
+    },
+    {
+      "@type": "Event",
+      "uid": "e10",
+      "updated": "2026-09-01T00:00:00Z",
+      "title": "帰り",
+      "start": "2026-10-11T15:00:00",
+      "timeZone": "Asia/Tokyo",
+      "duration": "PT2H30M",
+      "keywords": { "move": true }
+    }
+  ]
+}
