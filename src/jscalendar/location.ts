@@ -9,11 +9,11 @@ export const LocationSchema = v.pipe(
   objectOnly(),
   v.check(
     (location) => Object.keys(location).some((key) => key !== "@type"),
-    '"@type" 以外のプロパティを 1 つ以上持たせてください。',
+    'Must have at least one property other than "@type".',
   ),
   v.looseObject({
     // draft 1.4.4
-    "@type": v.optional(v.literal("Location", '"Location" にしてください。')),
+    "@type": v.optional(v.literal("Location", 'Must be "Location".')),
     // draft 3.2.5
     name: v.optional(v.string()),
     // draft 3.2.5
@@ -23,7 +23,7 @@ export const LocationSchema = v.pipe(
           v.string(),
           v.check(
             (key) => LOCATION_TYPES.has(key),
-            "Location Types Registry の Token にしてください。",
+            "Must be a token registered in the IANA Location Types Registry.",
           ),
         ),
       ),
@@ -34,10 +34,7 @@ export const LocationSchema = v.pipe(
     links: v.optional(
       v.pipe(
         idMap(LinkSchema),
-        v.check(
-          (links) => Object.keys(links).length > 0,
-          "1 件以上の Link にするか、省略してください。",
-        ),
+        v.check((links) => Object.keys(links).length > 0, "Must be one or more Links, or omitted."),
       ),
     ),
   }),

@@ -6,25 +6,25 @@ export const IdSchema = v.pipe(
   v.string(),
   v.regex(
     /^[A-Za-z0-9_-]+$/,
-    "英数字・ハイフン・アンダースコアだけからなる 1 文字以上の文字列にしてください。",
+    "Must be a string of one or more letters, digits, hyphens, and underscores.",
   ),
-  v.maxBytes(255, "255 オクテット以内にしてください。"),
+  v.maxBytes(255, "Must be at most 255 octets."),
 );
 
 // draft 1.5.2
 export const IntSchema = v.pipe(
   v.number(),
-  v.integer("整数にしてください。"),
-  v.minValue(-Number.MAX_SAFE_INTEGER, "-2^53+1 以上にしてください。"),
-  v.maxValue(Number.MAX_SAFE_INTEGER, "2^53-1 以下にしてください。"),
+  v.integer("Must be an integer."),
+  v.minValue(-Number.MAX_SAFE_INTEGER, "Must be at least -2^53+1."),
+  v.maxValue(Number.MAX_SAFE_INTEGER, "Must be at most 2^53-1."),
 );
 
 // draft 1.5.3
 export const UnsignedIntSchema = v.pipe(
   v.number(),
-  v.integer("整数にしてください。"),
-  v.minValue(0, "0 以上にしてください。"),
-  v.maxValue(Number.MAX_SAFE_INTEGER, "2^53-1 以下にしてください。"),
+  v.integer("Must be an integer."),
+  v.minValue(0, "Must be at least 0."),
+  v.maxValue(Number.MAX_SAFE_INTEGER, "Must be at most 2^53-1."),
 );
 
 const DATE_FULLYEAR = "[0-9]{4}";
@@ -80,15 +80,15 @@ const isDateTime =
 // draft 1.5.4
 export const UtcDateTimeSchema = v.pipe(
   v.string(),
-  v.regex(UTC_DATE_TIME, "YYYY-MM-DDTHH:MM:SSZ の形式にしてください。"),
-  v.check(isDateTime(UTC_DATE_TIME, true), "実在する日時にしてください。"),
+  v.regex(UTC_DATE_TIME, "Must be in the format YYYY-MM-DDTHH:MM:SSZ."),
+  v.check(isDateTime(UTC_DATE_TIME, true), "Must be an existing date and time."),
 );
 
 // draft 1.5.5
 export const LocalDateTimeSchema = v.pipe(
   v.string(),
-  v.regex(LOCAL_DATE_TIME, "YYYY-MM-DDTHH:MM:SS の形式にしてください。"),
-  v.check(isDateTime(LOCAL_DATE_TIME, false), "実在する日時にしてください。"),
+  v.regex(LOCAL_DATE_TIME, "Must be in the format YYYY-MM-DDTHH:MM:SS."),
+  v.check(isDateTime(LOCAL_DATE_TIME, false), "Must be an existing date and time."),
 );
 
 const DIGIT = "[0-9]";
@@ -104,22 +104,19 @@ const DURATION = new RegExp(`^P(?:${DUR_CAL}(?:${DUR_TIME})?|${DUR_TIME})$`);
 // draft 1.5.6
 export const DurationSchema = v.pipe(
   v.string(),
-  v.regex(DURATION, "P1DT2H30M のような ISO 8601 の期間にしてください。"),
+  v.regex(DURATION, "Must be an ISO 8601 duration such as P1DT2H30M."),
 );
 
 // draft 1.5.8
 export const TimeZoneIdSchema = v.pipe(
   v.string(),
-  v.check(
-    (value) => TIME_ZONE_NAMES.has(value),
-    "IANA タイムゾーンデータベースの名前にしてください。",
-  ),
+  v.check((value) => TIME_ZONE_NAMES.has(value), "Must be a name in the IANA Time Zone Database."),
 );
 
 // draft 1.9.1
 export const VersionSchema = v.pipe(
   v.string(),
-  v.regex(/^[0-9]+\.[0-9]+$/, "2.0 のような major.minor の形式にしてください。"),
+  v.regex(/^[0-9]+\.[0-9]+$/, "Must be in major.minor format such as 2.0."),
 );
 
 const ALPHANUM = "[A-Za-z0-9]";
@@ -175,5 +172,5 @@ const isValidGeoUri = (value: string): boolean => {
 // RFC 5870 3.3・3.4
 export const GeoUriSchema = v.pipe(
   v.string(),
-  v.check(isValidGeoUri, "geo:緯度,経度 の形式の geo URI にしてください。"),
+  v.check(isValidGeoUri, "Must be a geo URI in the format geo:latitude,longitude."),
 );

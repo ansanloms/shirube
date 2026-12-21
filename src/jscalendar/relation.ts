@@ -6,7 +6,7 @@ export const RelationSchema = v.pipe(
   objectOnly(),
   v.looseObject({
     // draft 1.4.4
-    "@type": v.optional(v.literal("Relation", '"Relation" にしてください。')),
+    "@type": v.optional(v.literal("Relation", 'Must be "Relation".')),
     // draft 1.5.10
     relation: v.optional(booleanSet()),
   }),

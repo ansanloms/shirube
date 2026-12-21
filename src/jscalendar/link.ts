@@ -10,9 +10,9 @@ export const LinkSchema = v.pipe(
   objectOnly(),
   v.looseObject({
     // draft 1.4.4
-    "@type": v.optional(v.literal("Link", '"Link" にしてください。')),
+    "@type": v.optional(v.literal("Link", 'Must be "Link".')),
     // draft 1.5.11
-    href: v.pipe(v.string(), v.regex(HREF_SCHEME, "scheme で始まる URI にしてください。")),
+    href: v.pipe(v.string(), v.regex(HREF_SCHEME, "Must be a URI starting with a scheme.")),
     // draft 1.5.11
     contentType: v.optional(v.string()),
     // draft 1.5.11
@@ -27,7 +27,7 @@ export const LinkSchema = v.pipe(
   v.forward(
     v.check(
       (link) => link.display === undefined || link.rel === "icon",
-      '"rel" を "icon" にしてください。',
+      'Must have "rel" equal to "icon".',
     ),
     ["display"],
   ),

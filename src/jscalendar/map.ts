@@ -5,7 +5,7 @@ const isNonArrayObject = (input: unknown): input is Record<string, unknown> =>
   typeof input === "object" && input !== null && !Array.isArray(input);
 
 export const objectOnly = () =>
-  v.custom<Record<string, unknown>>(isNonArrayObject, "オブジェクトにしてください。");
+  v.custom<Record<string, unknown>>(isNonArrayObject, "Must be an object.");
 
 const mapOf = <const TKey extends v.GenericSchema<string>, const TValue extends v.GenericSchema>(
   key: TKey,
@@ -14,7 +14,7 @@ const mapOf = <const TKey extends v.GenericSchema<string>, const TValue extends 
   v.pipe(
     v.custom<Record<string, v.InferOutput<TValue>>>(
       isNonArrayObject,
-      "キーと値がそれぞれ条件を満たすオブジェクトにしてください。",
+      "Must be an object whose keys and values each satisfy their conditions.",
     ),
     v.rawCheck(({ dataset, addIssue }) => {
       if (!dataset.typed) {
@@ -49,7 +49,7 @@ const mapOf = <const TKey extends v.GenericSchema<string>, const TValue extends 
 
 // draft 1.4.2
 export const booleanSet = (key: v.GenericSchema<string> = v.string()) =>
-  mapOf(key, v.literal(true, "true にしてください。"));
+  mapOf(key, v.literal(true, "Must be true."));
 
 // draft 1.4.2
 export const idMap = <const TValue extends v.GenericSchema>(value: TValue) =>
