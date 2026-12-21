@@ -47,8 +47,8 @@ const hasStartOrMethod = ({
   method,
 }: {
   readonly start?: string | undefined;
-  readonly method?: unknown;
-}): boolean => start !== undefined || typeof method === "string";
+  readonly method?: string | undefined;
+}): boolean => start !== undefined || method !== undefined;
 
 const MAIN_LOCATION_MESSAGE = 'Must match a key in "locations" whose Location has "name".';
 const END_TIME_ZONE_MESSAGE = 'Must not be set unless "timeZone" is set.';
@@ -93,8 +93,8 @@ const eventEntries = {
   duration: v.optional(DurationSchema),
   // draft 4.1.2
   endTimeZone: v.optional(TimeZoneIdSchema),
-  // draft 4.1
-  method: v.optional(v.unknown()),
+  // draft 3.1.8
+  method: v.optional(v.string()),
 };
 
 // draft 2.2・3.1.2

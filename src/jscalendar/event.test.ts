@@ -252,6 +252,7 @@ defineCases(
     { ...base, method: "request" },
     { ...base, method: "request", start: "2020-01-15T13:00:00" },
     { ...base, method: "" },
+    { ...withStart, method: "request" },
     // 検査しないプロパティとベンダー拡張
     { ...withStart, recurrenceRule: 1, participants: [], alerts: "x", priority: "high" },
     { ...withStart, "example.com:foo": 1 },
@@ -301,6 +302,7 @@ defineCases(
     { ...base },
     { ...base, method: null },
     { ...base, method: 1 },
+    { ...withStart, method: 1 },
     { ...base, start: null },
     { ...base, start: "2020-01-15" },
     { ...withStart, start: "2020-01-15T13:00:00Z" },
@@ -392,6 +394,12 @@ test("EventSchema: プロパティ同士の検査の issue の path は対象の
   expect(paths(EventSchema, base)).toEqual(["start"]);
 });
 
+test("EventSchema: method の issue の path は method を指す", () => {
+  expect(paths(EventSchema, { ...base, method: null })).toEqual(["method"]);
+  expect(paths(EventSchema, { ...base, method: 1 })).toEqual(["method"]);
+  expect(paths(EventSchema, { ...withStart, method: 1 })).toEqual(["method"]);
+});
+
 test("GroupEntryEventSchema: version の issue の path は version を指す", () => {
   expect(paths(GroupEntryEventSchema, { ...entry, version: "2.0" })).toEqual(["version"]);
   expect(paths(GroupEntryEventSchema, { ...entry, version: undefined })).toEqual(["version"]);
@@ -421,6 +429,7 @@ test("Event・GroupEntryEvent の型は looseObject の定義どおりになる"
   expectTypeOf<Event["uid"]>().toEqualTypeOf<string>();
   expectTypeOf<Event["version"]>().toEqualTypeOf<"2.0">();
   expectTypeOf<Event["start"]>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<Event["method"]>().toEqualTypeOf<string | undefined>();
   expectTypeOf<Event["title"]>().toEqualTypeOf<string | undefined>();
   expectTypeOf<GroupEntryEvent["uid"]>().toEqualTypeOf<string>();
 });
