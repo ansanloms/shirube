@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { loadItinerary } from "./load.ts";
+import { checkItinerary, loadItinerary } from "./load.ts";
 
 const baseUrl = "https://example.com/app/";
 
@@ -245,5 +245,30 @@ describe("loadItinerary: 複数の issue", () => {
     expect(messages).toHaveLength(2);
     expect(messages.some((message) => message.startsWith("title: "))).toBe(true);
     expect(messages.some((message) => message.startsWith("entries[1].uid: "))).toBe(true);
+  });
+});
+
+describe("checkItinerary", () => {
+  test("通る旅程は ok を返す", () => {
+    const result = checkItinerary(group);
+    expect(result.type).toBe("ok");
+    if (result.type === "ok") {
+      expect(result.group.title).toBe("山登り");
+      expect(result.items).toHaveLength(2);
+    }
+  });
+
+  test("検査の誤りは schema を返す", () => {
+    const result = checkItinerary({ ...group, entries: [] });
+    expect(result).toEqual({
+      type: "error",
+      reason: "schema",
+      messages: ["entries: Must not be empty."],
+    });
+  });
+
+  test("timeZone が Factory で duration のある Event は convert を返す", () => {
+    const result = checkItinerary({ ...group, entries: [{ ...stay, timeZone: "Factory" }] });
+    expect(result).toMatchObject({ type: "error", reason: "convert" });
   });
 });
