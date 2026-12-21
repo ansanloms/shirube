@@ -188,6 +188,62 @@ test("場所: crs が wgs84 でない coordinates は position が undefined", (
   ).toEqual({ name: "山頂", position: undefined });
 });
 
+test.each(["http://example.com/a", "https://example.com/b?c=d"])("links: %s は残る", (href) => {
+  expect(convert({ ...stay, links: { a: { href, title: "地図" } } }).links).toEqual([
+    { title: "地図", href },
+  ]);
+});
+
+test.each([
+  ["https:example.com", "https://example.com/"],
+  ["HTTPS://EXAMPLE.COM", "https://example.com/"],
+  ["https://example.com/\n", "https://example.com/"],
+])("links: href %j は正規化される", (href, expected) => {
+  expect(convert({ ...stay, links: { a: { href, title: "地図" } } }).links).toEqual([
+    { title: "地図", href: expected },
+  ]);
+});
+
+test("links: title が空文字ならキーを title にする", () => {
+  expect(
+    convert({ ...stay, links: { map: { href: "https://example.com/", title: "" } } }).links,
+  ).toEqual([{ title: "map", href: "https://example.com/" }]);
+});
+
+test.each([
+  "javascript:alert(1)",
+  "data:text/html,<p>x</p>",
+  "mailto:a@example.com",
+  "ftp://example.com/a",
+])("links: %s は落ちる", (href) => {
+  expect(convert({ ...stay, links: { a: { href } } }).links).toEqual([]);
+});
+
+test("links: title が無ければキーを title にする", () => {
+  expect(convert({ ...stay, links: { map: { href: "https://example.com/" } } }).links).toEqual([
+    { title: "map", href: "https://example.com/" },
+  ]);
+});
+
+test("links: links が無ければ空配列", () => {
+  expect(convert(stay).links).toEqual([]);
+  expect(convert({ ...stay, links: {} }).links).toEqual([]);
+});
+
+test("links: Object.keys の順で、落ちるものを除く", () => {
+  expect(
+    convert({
+      ...stay,
+      links: {
+        b: { href: "https://example.com/b", title: "B" },
+        bad: { href: "javascript:alert(1)" },
+        a: { href: "https://example.com/a", title: "A" },
+        "2": { href: "https://example.com/2", title: "Two" },
+      },
+    }).links.map((link) => link.title),
+  ).toEqual(["Two", "B", "A"]);
+});
+
 test("entries と同じ順序と件数で返す", () => {
   const entries = [
     { ...dateOnly, uid: "uid-1", title: "登山の日" },
