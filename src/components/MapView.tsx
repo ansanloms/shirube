@@ -6,7 +6,6 @@ import type { Pin } from "../itinerary/timeline.ts";
 const TILE_URL = "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png";
 const ATTRIBUTION =
   '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noreferrer noopener">地理院タイル</a>';
-const PANEL_OFFSET_REM = 25.5;
 const EDGE_PADDING = 32;
 
 const text = (tag: string, className: string, content: string): HTMLElement => {
@@ -37,54 +36,56 @@ const popupContent = ({ pin, title, label, locationName }: Pin): HTMLElement => 
   return element;
 };
 
-const panelOffsetPx = (): number => {
-  if (window.matchMedia("(min-width: 48rem)").matches) {
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    return PANEL_OFFSET_REM * rem;
-  }
-  return 0;
-};
+type Covered = { left: number; bottom: number };
 
-const fitOptions = (): L.FitBoundsOptions => {
-  const offsetPx = panelOffsetPx();
-  if (offsetPx > 0) {
-    return {
-      paddingTopLeft: [offsetPx, EDGE_PADDING],
-      paddingBottomRight: [EDGE_PADDING, EDGE_PADDING],
-      maxZoom: 15,
-    };
-  }
-  return { padding: [EDGE_PADDING, EDGE_PADDING], maxZoom: 15 };
-};
+const fitOptions = ({ left, bottom }: Covered): L.FitBoundsOptions => ({
+  paddingTopLeft: [left + EDGE_PADDING, EDGE_PADDING],
+  paddingBottomRight: [EDGE_PADDING, bottom + EDGE_PADDING],
+  maxZoom: 15,
+});
 
 export function MapView({
   pins,
   selected,
   selectedSeq,
   onSelect,
+  getCovered,
 }: {
   pins: Pin[];
   selected: number | undefined;
   selectedSeq: number;
   onSelect: (pin: number) => void;
+  getCovered: () => Covered;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | undefined>(undefined);
   const markersRef = useRef(new Map<number, L.Marker>());
   const onSelectRef = useRef(onSelect);
+  const getCoveredRef = useRef(getCovered);
 
   useEffect(() => {
     onSelectRef.current = onSelect;
   }, [onSelect]);
 
   useEffect(() => {
+    getCoveredRef.current = getCovered;
+  }, [getCovered]);
+
+  useEffect(() => {
     const container = containerRef.current;
     if (container === null) {
       return;
     }
-    const map = L.map(container, { zoomControl: false }).setView([36.5, 137.5], 5);
+    const wide = window.matchMedia("(min-width: 48rem)").matches;
+    const map = L.map(container, { zoomControl: false, attributionControl: false }).setView(
+      [36.5, 137.5],
+      5,
+    );
     L.tileLayer(TILE_URL, { minZoom: 2, maxZoom: 18, attribution: ATTRIBUTION }).addTo(map);
-    L.control.zoom({ position: "bottomright" }).addTo(map);
+    L.control.attribution({ position: wide ? "bottomright" : "topright" }).addTo(map);
+    if (wide) {
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+    }
     mapRef.current = map;
     return () => {
       map.remove();
@@ -111,7 +112,7 @@ export function MapView({
     if (pins.length > 0) {
       map.fitBounds(
         L.latLngBounds(pins.map((pin): L.LatLngTuple => [pin.latitude, pin.longitude])),
-        fitOptions(),
+        fitOptions(getCoveredRef.current()),
       );
     }
     return () => {
@@ -140,14 +141,13 @@ export function MapView({
     const marker = markersRef.current.get(selected);
     if (marker !== undefined) {
       const latlng = marker.getLatLng();
-      const offsetPx = panelOffsetPx();
-      if (offsetPx > 0) {
-        const zoom = map.getZoom();
-        const point = map.project(latlng, zoom).subtract([offsetPx / 2, 0]);
-        map.panTo(map.unproject(point, zoom));
-      } else {
-        map.panTo(latlng);
-      }
+      const { left, bottom } = getCoveredRef.current();
+      const zoom = map.getZoom();
+      const point = map
+        .project(latlng, zoom)
+        .subtract([left / 2, 0])
+        .add([0, bottom / 2]);
+      map.panTo(map.unproject(point, zoom));
       marker.openPopup();
     }
   }, [selected, selectedSeq, pins]);
