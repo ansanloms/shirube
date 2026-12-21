@@ -146,11 +146,16 @@ const GEO_URI = new RegExp(`^geo:${GEO_PATH}$`, "i");
 const LATITUDE = /^-?[0-9]{1,2}(?:\.[0-9]+)?$/;
 const LONGITUDE = /^-?[0-9]{1,3}(?:\.[0-9]+)?$/;
 
-// RFC 5870 3.3・3.4.2
-const isValidGeoUri = (value: string): boolean => {
+type GeoUriParts = {
+  readonly latitude: string;
+  readonly longitude: string;
+  readonly crs: string | undefined;
+};
+
+const matchGeoUri = (value: string): GeoUriParts | undefined => {
   const match = GEO_URI.exec(value);
   if (match === null) {
-    return false;
+    return undefined;
   }
   const [, latitude, longitude, crs] = match as unknown as [
     string,
@@ -158,15 +163,30 @@ const isValidGeoUri = (value: string): boolean => {
     string,
     string | undefined,
   ];
-  if (crs !== undefined && crs.toLowerCase() !== "wgs84") {
-    return true;
-  }
-  return (
-    LATITUDE.test(latitude) &&
-    Math.abs(Number(latitude)) <= 90 &&
-    LONGITUDE.test(longitude) &&
-    Math.abs(Number(longitude)) <= 180
-  );
+  return { latitude, longitude, crs };
+};
+
+const isWgs84 = (crs: string | undefined): boolean =>
+  crs === undefined || crs.toLowerCase() === "wgs84";
+
+const isWithinWgs84 = ({ latitude, longitude }: GeoUriParts): boolean =>
+  LATITUDE.test(latitude) &&
+  Math.abs(Number(latitude)) <= 90 &&
+  LONGITUDE.test(longitude) &&
+  Math.abs(Number(longitude)) <= 180;
+
+// RFC 5870 3.3・3.4.2
+const isValidGeoUri = (value: string): boolean => {
+  const parts = matchGeoUri(value);
+  return parts !== undefined && (!isWgs84(parts.crs) || isWithinWgs84(parts));
+};
+
+// RFC 5870 3.3・3.4.2
+export const parseGeoUri = (value: string): { latitude: number; longitude: number } | undefined => {
+  const parts = matchGeoUri(value);
+  return parts !== undefined && isWgs84(parts.crs) && isWithinWgs84(parts)
+    ? { latitude: Number(parts.latitude), longitude: Number(parts.longitude) }
+    : undefined;
 };
 
 // RFC 5870 3.3・3.4

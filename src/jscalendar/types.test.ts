@@ -6,6 +6,7 @@ import {
   IdSchema,
   IntSchema,
   LocalDateTimeSchema,
+  parseGeoUri,
   TimeZoneIdSchema,
   UnsignedIntSchema,
   UtcDateTimeSchema,
@@ -432,3 +433,53 @@ defineCases(
   [0, 1, 2 ** 32, 2 ** 53 - 1],
   [-1, 2 ** 53, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "1", null, undefined],
 );
+
+test("parseGeoUri: 緯度と経度を数値で返す", () => {
+  expect(parseGeoUri("geo:35.6312,139.0354")).toEqual({ latitude: 35.6312, longitude: 139.0354 });
+  expect(parseGeoUri("geo:-33.8688,-151.2093")).toEqual({
+    latitude: -33.8688,
+    longitude: -151.2093,
+  });
+  expect(parseGeoUri("GEO:1,2")).toEqual({ latitude: 1, longitude: 2 });
+  expect(parseGeoUri("geo:90,-180")).toEqual({ latitude: 90, longitude: -180 });
+});
+
+test("parseGeoUri: 高度とパラメータを読み捨てる", () => {
+  expect(parseGeoUri("geo:35,139,100")).toEqual({ latitude: 35, longitude: 139 });
+  expect(parseGeoUri("geo:35,139;u=5;foo=bar")).toEqual({ latitude: 35, longitude: 139 });
+});
+
+test("parseGeoUri: crs が wgs84 の指定は読む", () => {
+  expect(parseGeoUri("geo:35,139;crs=wgs84")).toEqual({ latitude: 35, longitude: 139 });
+  expect(parseGeoUri("geo:35,139;crs=WGS84;u=3")).toEqual({ latitude: 35, longitude: 139 });
+});
+
+test("parseGeoUri: crs が wgs84 以外なら undefined", () => {
+  expect(parseGeoUri("geo:100,200;crs=foo")).toBeUndefined();
+  expect(parseGeoUri("geo:35,139;crs=epsg-4326")).toBeUndefined();
+});
+
+test("parseGeoUri: GeoUriSchema を通らない文字列と範囲外は undefined", () => {
+  for (const value of ["", "geo:", "geo:1", "http:1,2", "geo:90.1,0", "geo:0,180.1", "geo:100,0"]) {
+    expect(parseGeoUri(value), value).toBeUndefined();
+  }
+});
+
+test("parseGeoUri: GeoUriSchema の判定と矛盾しない (wgs84 以外の crs を除く)", () => {
+  const values = [
+    "geo:40.7829,-73.9654",
+    "geo:48.2010,16.3695,183",
+    "geo:90,180",
+    "geo:-90,-180",
+    "geo:0,0;foo=bar",
+    "geo:90.1,0",
+    "geo:0,181;crs=wgs84",
+    "geo:001,0",
+    "geo:1,2;",
+    "geo:1.,2",
+    "",
+  ];
+  for (const value of values) {
+    expect(parseGeoUri(value) !== undefined, value).toBe(v.safeParse(GeoUriSchema, value).success);
+  }
+});
