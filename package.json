@@ -7,7 +7,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "oxlint && oxfmt --check && tsc --noEmit",
-    "fix": "oxlint --fix && oxfmt"
+    "fix": "oxlint --fix && oxfmt",
+    "test": "vitest run"
   },
   "dependencies": {
     "@tanstack/react-router": "1.171.0",
@@ -23,7 +24,8 @@
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "typescript": "6.0.3",
-    "vite": "8.4.2"
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=26"
