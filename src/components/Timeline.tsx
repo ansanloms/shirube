@@ -1,24 +1,65 @@
+import { useEffect, useRef } from "react";
 import { KIND_LABELS, type TimelineDay } from "../itinerary/timeline.ts";
 
-export function Timeline({ title, days }: { title: string; days: TimelineDay[] }) {
+export function Timeline({
+  title,
+  days,
+  selected,
+  selectedSeq,
+  onSelect,
+}: {
+  title: string;
+  days: TimelineDay[];
+  selected: number | undefined;
+  selectedSeq: number;
+  onSelect: (pin: number) => void;
+}) {
+  const rowsRef = useRef(new Map<number, HTMLLIElement>());
+
+  useEffect(() => {
+    if (selected !== undefined) {
+      rowsRef.current.get(selected)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [selected, selectedSeq]);
+
   return (
-    <main className="page timeline">
+    <div className="timeline">
       <h1 className="timeline-title">{title}</h1>
       {days.map((day) => (
         <section key={day.date.toString()} className="timeline-day" data-color={day.colorIndex}>
           <h2 className="timeline-day-heading">{day.label}</h2>
           <ul className="timeline-rows">
             {day.rows.map(({ item, label, pin }) => (
-              <li key={item.uid} className="timeline-row" data-kind={item.kind}>
-                <span className="timeline-time">{label}</span>
+              <li
+                key={item.uid}
+                className="timeline-row"
+                data-kind={item.kind}
+                aria-current={pin !== undefined && pin === selected ? "true" : undefined}
+                ref={(element) => {
+                  if (pin === undefined) {
+                    return;
+                  }
+                  if (element === null) {
+                    rowsRef.current.delete(pin);
+                  } else {
+                    rowsRef.current.set(pin, element);
+                  }
+                }}
+              >
                 <div className="timeline-body">
+                  <span className="timeline-time">{label}</span>
                   <div className="timeline-main">
                     <span className="timeline-kind">{KIND_LABELS[item.kind]}</span>
                     <span className="timeline-item-title">{item.title}</span>
                     {pin === undefined ? null : (
-                      <span className="timeline-pin" role="img" aria-label={`地点 ${pin}`}>
+                      <button
+                        type="button"
+                        className="timeline-pin"
+                        aria-label={`地点 ${pin} を地図で表示`}
+                        onClick={() => onSelect(pin)}
+                      >
                         {pin}
-                      </span>
+                      </button>
                     )}
                   </div>
                   {item.location?.name === undefined ? null : (
@@ -41,6 +82,6 @@ export function Timeline({ title, days }: { title: string; days: TimelineDay[] }
           </ul>
         </section>
       ))}
-    </main>
+    </div>
   );
 }

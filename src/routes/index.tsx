@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as v from "valibot";
-import { Timeline } from "../components/Timeline.tsx";
+import { useMemo } from "react";
+import { Viewer } from "../components/Viewer.tsx";
 import { loadItinerary } from "../itinerary/load.ts";
 import { toTimelineDays } from "../itinerary/timeline.ts";
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const result = Route.useLoaderData();
+  const days = useMemo(() => (result?.type === "ok" ? toTimelineDays(result.items) : []), [result]);
 
   if (result === undefined) {
     return (
@@ -36,5 +38,5 @@ function Index() {
       </main>
     );
   }
-  return <Timeline title={result.group.title} days={toTimelineDays(result.items)} />;
+  return <Viewer title={result.group.title} days={days} />;
 }

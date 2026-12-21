@@ -79,3 +79,33 @@ export const toTimelineDays = (items: ItineraryItem[]): TimelineDay[] => {
     })),
   }));
 };
+
+export type Pin = {
+  pin: number;
+  colorIndex: number;
+  latitude: number;
+  longitude: number;
+  title: string;
+  label: string;
+  locationName: string | undefined;
+};
+
+export const toPins = (days: TimelineDay[]): Pin[] =>
+  days.flatMap((day) =>
+    day.rows.flatMap(({ item, label, pin }) => {
+      const position = item.location?.position;
+      return pin === undefined || position === undefined
+        ? []
+        : [
+            {
+              pin,
+              colorIndex: day.colorIndex,
+              latitude: position.latitude,
+              longitude: position.longitude,
+              title: item.title,
+              label,
+              locationName: item.location?.name,
+            },
+          ];
+    }),
+  );
