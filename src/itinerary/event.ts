@@ -1,7 +1,8 @@
 import * as v from "valibot";
 import { GroupEntryEventSchema } from "../jscalendar/event.ts";
 
-const KINDS = ["move", "stay", "checkpoint", "day", "task"] as const;
+export const KINDS = ["move", "stay", "checkpoint", "day", "task"] as const;
+export type ItineraryKind = (typeof KINDS)[number];
 const DATE_ONLY_KINDS: readonly string[] = ["day", "task"];
 const DATE_ONLY_DURATION = /^P([0-9]*[1-9][0-9]*)([DW])$/;
 const TIME_OF_DAY = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
