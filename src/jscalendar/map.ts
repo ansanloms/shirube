@@ -54,3 +54,7 @@ export const booleanSet = (key: v.GenericSchema<string> = v.string()) =>
 // draft 1.4.2
 export const idMap = <const TValue extends v.GenericSchema>(value: TValue) =>
   mapOf(IdSchema, value);
+
+// draft 1.4.2
+export const stringMap = <const TValue extends v.GenericSchema>(value: TValue) =>
+  mapOf(v.string(), value);
