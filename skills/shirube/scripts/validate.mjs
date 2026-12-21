@@ -339,6 +339,27 @@ function regex(requirement, message$1) {
 	};
 }
 /**
+* Creates a custom transformation action.
+*
+* @param operation The transformation operation.
+*
+* @returns A transform action.
+*/
+/* @__NO_SIDE_EFFECTS__ */
+function transform(operation) {
+	return {
+		kind: "transformation",
+		type: "transform",
+		reference: transform,
+		async: false,
+		operation,
+		"~run"(dataset) {
+			dataset.value = this.operation(dataset.value);
+			return dataset;
+		}
+	};
+}
+/**
 * Returns the fallback value of the schema.
 *
 * @param schema The schema to get it from.
@@ -1740,7 +1761,8 @@ var isNotEmpty = (input) => input !== "";
 var notSetMessage = (issue) => issue.path === void 0 ? "Must be an object." : REQUIRED_MESSAGE$1;
 var TimeOfDaySchema = /* @__PURE__ */ pipe(/* @__PURE__ */ string("Must be a string."), /* @__PURE__ */ regex(TIME_OF_DAY, "Must be in the format HH:MM from 00:00 to 23:59."));
 var itineraryEntries = /* @__PURE__ */ looseObject({
-	uid: /* @__PURE__ */ exactOptional(/* @__PURE__ */ pipe(/* @__PURE__ */ custom(() => true), /* @__PURE__ */ check(isNotEmpty, "Must not be empty."))),
+	uid: /* @__PURE__ */ pipe(requiredEntry(), /* @__PURE__ */ check(isNotEmpty, "Must not be empty.")),
+	updated: requiredEntry(),
 	title: /* @__PURE__ */ pipe(requiredEntry(), /* @__PURE__ */ check(isNotEmpty, "Must not be empty.")),
 	start: requiredEntry(),
 	timeZone: requiredEntry(),
@@ -1753,8 +1775,19 @@ var itineraryEntries = /* @__PURE__ */ looseObject({
 	"ansanloms.org:proposed": /* @__PURE__ */ optional(/* @__PURE__ */ string("Must be a string."))
 }, notSetMessage);
 var isObjectInput = (input) => typeof input === "object" && input !== null && !Array.isArray(input);
+var REQUIRED_BY_JSCALENDAR = ["uid", "updated"];
+var PLACEHOLDERS = {
+	uid: "",
+	updated: "1970-01-01T00:00:00Z"
+};
+var fillMissing = (input) => {
+	const filled = { ...input };
+	for (const key of REQUIRED_BY_JSCALENDAR) if (!Object.hasOwn(filled, key)) filled[key] = PLACEHOLDERS[key];
+	return filled;
+};
+var GroupEntryWithoutRequired = /* @__PURE__ */ pipe(/* @__PURE__ */ custom(isObjectInput), /* @__PURE__ */ transform(fillMissing), GroupEntryEventSchema);
 var lenientForNonObject = /* @__PURE__ */ custom(() => true);
-var ItineraryEventSchema = /* @__PURE__ */ pipe(/* @__PURE__ */ intersect([GroupEntryEventSchema, /* @__PURE__ */ lazy((input) => isObjectInput(input) ? itineraryEntries : lenientForNonObject)]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["showWithoutTime"], ["start"]], hasMidnightStart, "Must be at T00:00:00 when \"showWithoutTime\" is true."), ["start"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["showWithoutTime"], ["duration"]], hasDateOnlyDuration, "Must be PnD or PnW (n is 1 or more) when \"showWithoutTime\" is true."), ["duration"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["keywords"]], hasOneKind, `Must have exactly one of ${KINDS.join(", ")}.`), ["keywords"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["showWithoutTime"], ["keywords"]], hasDateOnlyKind, "Must be day or task when \"showWithoutTime\" is true."), ["keywords"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["showWithoutTime"], ["keywords"]], isDateOnlyIfDay, "Must set \"showWithoutTime\" to true when it has day."), ["keywords"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([
+var ItineraryEventSchema = /* @__PURE__ */ pipe(/* @__PURE__ */ intersect([/* @__PURE__ */ lazy((input) => isObjectInput(input) ? GroupEntryWithoutRequired : GroupEntryEventSchema), /* @__PURE__ */ lazy((input) => isObjectInput(input) ? itineraryEntries : lenientForNonObject)]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["showWithoutTime"], ["start"]], hasMidnightStart, "Must be at T00:00:00 when \"showWithoutTime\" is true."), ["start"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["showWithoutTime"], ["duration"]], hasDateOnlyDuration, "Must be PnD or PnW (n is 1 or more) when \"showWithoutTime\" is true."), ["duration"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["keywords"]], hasOneKind, `Must have exactly one of ${KINDS.join(", ")}.`), ["keywords"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["showWithoutTime"], ["keywords"]], hasDateOnlyKind, "Must be day or task when \"showWithoutTime\" is true."), ["keywords"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([["showWithoutTime"], ["keywords"]], isDateOnlyIfDay, "Must set \"showWithoutTime\" to true when it has day."), ["keywords"]), /* @__PURE__ */ forward(/* @__PURE__ */ partialCheck([
 	["showWithoutTime"],
 	["keywords"],
 	["duration"]
@@ -1857,8 +1890,8 @@ var toItineraryItem = (event) => ({
 	links: linksOf(event)
 });
 var toItineraryItems = (group) => group.entries.map(toItineraryItem);
-// src/itinerary/load.ts
-var messageOf$1 = (error) => error instanceof Error ? error.message : String(error);
+// src/itinerary/check.ts
+var messageOf = (error) => error instanceof Error ? error.message : String(error);
 var failure = (reason, messages) => ({
 	type: "error",
 	reason,
@@ -1872,7 +1905,6 @@ var describeIssue = (issue) => {
 var checkItinerary = (json) => {
 	const parsed = /* @__PURE__ */ safeParse(ItineraryGroupSchema, json);
 	if (!parsed.success) return failure("schema", parsed.issues.map(describeIssue));
-	if (typeof Temporal === "undefined") return failure("convert", ["このブラウザは Temporal に対応していません。iOS と iPadOS は 27.3 以上、Chrome は 144 以上、Firefox は 139 以上で開いてください。"]);
 	try {
 		return {
 			type: "ok",
@@ -1880,7 +1912,7 @@ var checkItinerary = (json) => {
 			items: toItineraryItems(parsed.output)
 		};
 	} catch (error) {
-		return failure("convert", [messageOf$1(error)]);
+		return failure("convert", [messageOf(error)]);
 	}
 };
 // src/cli/validate.ts
@@ -1889,7 +1921,6 @@ var usage = [
 	"<file> は旅程の JSON ファイル。- を指定すると標準入力を読む。",
 	"すべて通れば終了コード 0、通らないものがあれば 1、引数の誤りは 2。"
 ];
-var messageOf = (error) => error instanceof Error ? error.message : String(error);
 var isControl = (code) => code <= 31 || code >= 127 && code <= 159 || code === 1564 || code >= 8203 && code <= 8207 || code >= 8232 && code <= 8238 || code >= 8288 && code <= 8297 || code === 65279;
 var escapeControls = (line) => Array.from(line, (char) => {
 	const code = char.charCodeAt(0);
@@ -1897,15 +1928,15 @@ var escapeControls = (line) => Array.from(line, (char) => {
 }).join("");
 var stripBom = (text) => text.startsWith("﻿") ? text.slice(1) : text;
 var validate = (args, io) => {
+	if (args.includes("--help")) return {
+		code: 0,
+		stdout: usage,
+		stderr: []
+	};
 	if (typeof Temporal === "undefined") return {
 		code: 2,
 		stdout: [],
 		stderr: ["この Node は Temporal に対応していません。Node 26 以上で実行してください。"]
-	};
-	if (args.length === 1 && args[0] === "--help") return {
-		code: 0,
-		stdout: usage,
-		stderr: []
 	};
 	const unknownOption = args.find((arg) => arg.startsWith("-") && arg !== "-");
 	if (args.length === 0 || unknownOption !== void 0) return {

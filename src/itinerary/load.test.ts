@@ -1,33 +1,8 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { checkItinerary, loadItinerary } from "./load.ts";
+import { checkpoint, group, stay } from "./fixtures.ts";
+import { loadItinerary } from "./load.ts";
 
 const baseUrl = "https://example.com/app/";
-
-const checkpoint = {
-  "@type": "Event",
-  uid: "7c1b2a40-5e0d-4f6a-9b3c-1d2e3f4a5b6c",
-  updated: "2024-05-01T00:00:00Z",
-  title: "山頂",
-  start: "2024-05-03T09:00:00",
-  timeZone: "Asia/Tokyo",
-  keywords: { checkpoint: true },
-};
-const stay = {
-  ...checkpoint,
-  uid: "0e9d8c7b-6a5f-4e3d-8c2b-1a0f9e8d7c6b",
-  title: "駐車場",
-  start: "2024-05-03T10:00:00",
-  duration: "PT1H",
-  keywords: { stay: true },
-};
-const group = {
-  "@type": "Group",
-  version: "2.0",
-  uid: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
-  updated: "2024-05-01T00:00:00Z",
-  title: "山登り",
-  entries: [checkpoint, stay],
-};
 
 type Call = { input: unknown; init: RequestInit | undefined };
 
@@ -210,24 +185,35 @@ describe("loadItinerary: convert", () => {
   });
 
   describe("Temporal が無い環境", () => {
+    const message =
+      "このブラウザは Temporal に対応していません。iOS と iPadOS は 27.3 以上、Chrome は 144 以上、Firefox は 139 以上で開いてください。";
+
     afterEach(() => {
       vi.unstubAllGlobals();
     });
 
-    test("有効な旅程は convert で失敗する", async () => {
+    test("有効な旅程でも fetch を呼ばずに convert で失敗する", async () => {
       vi.stubGlobal("Temporal", undefined);
-      const { fetcher } = respondWithJson(group);
+      const { calls, fetcher } = respondWithJson(group);
       const result = await loadItinerary("/a.json", { baseUrl, fetch: fetcher });
-      expect(result).toMatchObject({ type: "error", reason: "convert" });
-      const messages = result.type === "error" ? result.messages : [];
-      expect(messages[0]).toMatch(/^このブラウザは Temporal に対応していません/);
+      expect(calls).toHaveLength(0);
+      expect(result).toEqual({ type: "error", reason: "convert", messages: [message] });
     });
 
-    test("検査の誤りがある旅程は schema を返す", async () => {
+    test("検査の誤りがある旅程でも schema ではなく convert を返す", async () => {
       vi.stubGlobal("Temporal", undefined);
-      const { fetcher } = respondWithJson({ ...group, entries: [] });
+      const { calls, fetcher } = respondWithJson({ ...group, entries: [] });
       const result = await loadItinerary("/a.json", { baseUrl, fetch: fetcher });
-      expect(result).toMatchObject({ type: "error", reason: "schema" });
+      expect(calls).toHaveLength(0);
+      expect(result).toEqual({ type: "error", reason: "convert", messages: [message] });
+    });
+
+    test("src が不正でも url ではなく convert を返す", async () => {
+      vi.stubGlobal("Temporal", undefined);
+      const { calls, fetcher } = respondWithJson(group);
+      const result = await loadItinerary("javascript:alert(1)", { baseUrl, fetch: fetcher });
+      expect(calls).toHaveLength(0);
+      expect(result).toEqual({ type: "error", reason: "convert", messages: [message] });
     });
   });
 });
@@ -245,30 +231,5 @@ describe("loadItinerary: 複数の issue", () => {
     expect(messages).toHaveLength(2);
     expect(messages.some((message) => message.startsWith("title: "))).toBe(true);
     expect(messages.some((message) => message.startsWith("entries[1].uid: "))).toBe(true);
-  });
-});
-
-describe("checkItinerary", () => {
-  test("通る旅程は ok を返す", () => {
-    const result = checkItinerary(group);
-    expect(result.type).toBe("ok");
-    if (result.type === "ok") {
-      expect(result.group.title).toBe("山登り");
-      expect(result.items).toHaveLength(2);
-    }
-  });
-
-  test("検査の誤りは schema を返す", () => {
-    const result = checkItinerary({ ...group, entries: [] });
-    expect(result).toEqual({
-      type: "error",
-      reason: "schema",
-      messages: ["entries: Must not be empty."],
-    });
-  });
-
-  test("timeZone が Factory で duration のある Event は convert を返す", () => {
-    const result = checkItinerary({ ...group, entries: [{ ...stay, timeZone: "Factory" }] });
-    expect(result).toMatchObject({ type: "error", reason: "convert" });
   });
 });

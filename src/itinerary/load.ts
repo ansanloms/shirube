@@ -1,10 +1,4 @@
-import * as v from "valibot";
-import { type ItineraryGroup, ItineraryGroupSchema } from "./group.ts";
-import { type ItineraryItem, toItineraryItems } from "./item.ts";
-
-export type CheckResult =
-  | { type: "ok"; group: ItineraryGroup; items: ItineraryItem[] }
-  | { type: "error"; reason: "schema" | "convert"; messages: string[] };
+import { type CheckResult, checkItinerary, failure, messageOf } from "./check.ts";
 
 export type LoadResult =
   | CheckResult
@@ -14,51 +8,16 @@ export type LoadResult =
       messages: string[];
     };
 
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
-
-const failure = <Reason extends "url" | "fetch" | "json" | "schema" | "convert">(
-  reason: Reason,
-  messages: string[],
-) => ({ type: "error", reason, messages }) as const;
-
-const pathOf = (issue: v.BaseIssue<unknown>): string =>
-  (issue.path ?? []).reduce(
-    (text, item, index) =>
-      item.type === "array"
-        ? `${text}[${String(item.key)}]`
-        : `${text}${index === 0 ? "" : "."}${String(item.key)}`,
-    "",
-  );
-
-const describeIssue = (issue: v.BaseIssue<unknown>): string => {
-  const path = pathOf(issue);
-  return path === "" ? issue.message : `${path}: ${issue.message}`;
-};
-
-export const checkItinerary = (json: unknown): CheckResult => {
-  const parsed = v.safeParse(ItineraryGroupSchema, json);
-  if (!parsed.success) {
-    return failure("schema", parsed.issues.map(describeIssue));
-  }
-
+export const loadItinerary = async (
+  src: string,
+  options: { baseUrl: string; fetch?: typeof fetch },
+): Promise<LoadResult> => {
   if (typeof Temporal === "undefined") {
     return failure("convert", [
       "このブラウザは Temporal に対応していません。iOS と iPadOS は 27.3 以上、Chrome は 144 以上、Firefox は 139 以上で開いてください。",
     ]);
   }
 
-  try {
-    return { type: "ok", group: parsed.output, items: toItineraryItems(parsed.output) };
-  } catch (error) {
-    return failure("convert", [messageOf(error)]);
-  }
-};
-
-export const loadItinerary = async (
-  src: string,
-  options: { baseUrl: string; fetch?: typeof fetch },
-): Promise<LoadResult> => {
   let url: URL;
   try {
     url = new URL(src, options.baseUrl);
