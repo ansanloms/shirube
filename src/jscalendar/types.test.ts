@@ -4,8 +4,10 @@ import {
   DurationSchema,
   GeoUriSchema,
   IdSchema,
+  IntSchema,
   LocalDateTimeSchema,
   TimeZoneIdSchema,
+  UnsignedIntSchema,
   UtcDateTimeSchema,
   VersionSchema,
 } from "./types.ts";
@@ -414,3 +416,19 @@ test("UtcDateTimeSchema と LocalDateTimeSchema は Z の有無で通す値が�
     expect(v.safeParse(LocalDateTimeSchema, value.slice(0, -1)).success).toBe(true);
   }
 });
+
+// draft 1.5.2
+defineCases(
+  "IntSchema",
+  IntSchema,
+  [0, 1, -1, 1.0, 2 ** 31, -(2 ** 31), 2 ** 53 - 1, -(2 ** 53 - 1)],
+  [2 ** 53, -(2 ** 53), 1.5, -0.5, Number.NaN, Number.POSITIVE_INFINITY, "1", null, undefined],
+);
+
+// draft 1.5.3
+defineCases(
+  "UnsignedIntSchema",
+  UnsignedIntSchema,
+  [0, 1, 2 ** 32, 2 ** 53 - 1],
+  [-1, 2 ** 53, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "1", null, undefined],
+);

@@ -11,6 +11,22 @@ export const IdSchema = v.pipe(
   v.maxBytes(255, "255 オクテット以内にしてください。"),
 );
 
+// draft 1.5.2
+export const IntSchema = v.pipe(
+  v.number(),
+  v.integer("整数にしてください。"),
+  v.minValue(-Number.MAX_SAFE_INTEGER, "-2^53+1 以上にしてください。"),
+  v.maxValue(Number.MAX_SAFE_INTEGER, "2^53-1 以下にしてください。"),
+);
+
+// draft 1.5.3
+export const UnsignedIntSchema = v.pipe(
+  v.number(),
+  v.integer("整数にしてください。"),
+  v.minValue(0, "0 以上にしてください。"),
+  v.maxValue(Number.MAX_SAFE_INTEGER, "2^53-1 以下にしてください。"),
+);
+
 const DATE_FULLYEAR = "[0-9]{4}";
 const DATE_MONTH = "[0-9]{2}";
 const DATE_MDAY = "[0-9]{2}";
