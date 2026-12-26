@@ -6,7 +6,7 @@
     "moduleResolution": "bundler",
     "moduleDetection": "force",
     "jsx": "react-jsx",
-    "types": ["vite/client"],
+    "types": ["vite/client", "bun-types/vitest"],
     "strict": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
@@ -14,6 +14,6 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "vite.config.ts", "vite.cli.config.ts", "vitest.config.ts"],
+  "include": ["src", "vite.config.ts", "vite.cli.config.ts"],
   "exclude": ["dist", "node_modules"]
 }
