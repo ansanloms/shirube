@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
 export default defineConfig({
+  base: "/shirube/",
   plugins: [
     // tanstackRouter は react() より前に置く必要がある。
     tanstackRouter({
