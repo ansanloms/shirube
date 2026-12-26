@@ -17,12 +17,18 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const result = Route.useLoaderData();
-  const days = useMemo(() => (result?.type === "ok" ? toTimelineDays(result.items) : []), [result]);
+  const days = useMemo(
+    () => (result?.type === "ok" ? toTimelineDays(result.items) : []),
+    [result],
+  );
 
   if (result === undefined) {
     return (
       <main className="page">
-        <p>JSON の URL が指定されていません。`?src=&lt;URL&gt;` を付けて開いてください。</p>
+        <p>
+          JSON の URL が指定されていません。`?src=&lt;URL&gt;`
+          を付けて開いてください。
+        </p>
       </main>
     );
   }

@@ -1,22 +1,22 @@
+telemetry = false
+
 [run]
 bun = true
 
 [lint]
 ignorePatterns = [
-  "**/dist/**",
   "src/routeTree.gen.ts",
   "skills/shirube/scripts/validate.mjs",
   ".claude/worktrees/",
 ]
-typeAware = false
-
-[lint.categories]
-all = "off"
-correctness = "error"
+typeCheck = true
 
 [lint.rules]
 curly = "error"
-no-restricted-globals = ["error", { name = "Date", message = "Date は使わない。Temporal を使う。" }]
+no-restricted-globals = [
+  "error",
+  { name = "Date", message = "Date は使わない。Temporal を使う。" },
+]
 no-restricted-properties = [
   "error",
   { object = "globalThis", property = "Date", message = "Date は使わない。Temporal を使う。" },
@@ -26,24 +26,12 @@ no-restricted-properties = [
   "error",
   { types = { Date = "Date は使わない。Temporal を使う。" } },
 ]
-# oxlint の correctness と揃えるため、bun が既定で有効にするルールを打ち消す。
-no-octal = "off"
-no-useless-assignment = "off"
-no-implied-eval = "off"
-"react/*" = "off"
-"react-hooks/*" = "off"
-"jsx-a11y/*" = "off"
-"import/*" = "off"
-"promise/*" = "off"
-"vitest/*" = "off"
-"bun:test/*" = "off"
 
 [fmt]
-printWidth = 100
 sortPackageJson = true
+jsdoc = true
 ignorePatterns = [
   "src/routeTree.gen.ts",
-  "dist/**",
   "skills/shirube/scripts/validate.mjs",
   ".claude/worktrees/",
 ]

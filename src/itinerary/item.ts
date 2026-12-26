@@ -8,9 +8,16 @@ export type ItineraryItem = {
   kind: ItineraryKind;
   time:
     | { type: "date"; start: Temporal.PlainDate; end: Temporal.PlainDate }
-    | { type: "time"; start: Temporal.PlainDateTime; end: Temporal.PlainDateTime | undefined };
+    | {
+        type: "time";
+        start: Temporal.PlainDateTime;
+        end: Temporal.PlainDateTime | undefined;
+      };
   location:
-    | { name: string | undefined; position: { latitude: number; longitude: number } | undefined }
+    | {
+        name: string | undefined;
+        position: { latitude: number; longitude: number } | undefined;
+      }
     | undefined;
   links: { title: string; href: string }[];
 };
@@ -38,7 +45,10 @@ const timeOf = (event: ItineraryEvent): ItineraryItem["time"] => {
   };
 };
 
-const locationOf = ({ locations, mainLocationId }: ItineraryEvent): ItineraryItem["location"] => {
+const locationOf = ({
+  locations,
+  mainLocationId,
+}: ItineraryEvent): ItineraryItem["location"] => {
   if (locations === undefined) {
     return undefined;
   }
@@ -49,7 +59,9 @@ const locationOf = ({ locations, mainLocationId }: ItineraryEvent): ItineraryIte
     : {
         name: location.name,
         position:
-          location.coordinates === undefined ? undefined : parseGeoUri(location.coordinates),
+          location.coordinates === undefined
+            ? undefined
+            : parseGeoUri(location.coordinates),
       };
 };
 

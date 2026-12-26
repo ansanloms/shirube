@@ -5,7 +5,11 @@ export type ValidateIo = {
   readStdin: () => string;
 };
 
-export type ValidateResult = { code: number; stdout: string[]; stderr: string[] };
+export type ValidateResult = {
+  code: number;
+  stdout: string[];
+  stderr: string[];
+};
 
 const usage = [
   "使い方: node validate.mjs <file>...",
@@ -25,10 +29,13 @@ const isControl = (code: number): boolean =>
 const escapeControls = (line: string): string =>
   Array.from(line, (char) => {
     const code = char.charCodeAt(0);
-    return char.length === 1 && isControl(code) ? `\\u${code.toString(16).padStart(4, "0")}` : char;
+    return char.length === 1 && isControl(code)
+      ? `\\u${code.toString(16).padStart(4, "0")}`
+      : char;
   }).join("");
 
-const stripBom = (text: string): string => (text.startsWith("\uFEFF") ? text.slice(1) : text);
+const stripBom = (text: string): string =>
+  text.startsWith("\uFEFF") ? text.slice(1) : text;
 
 const validate = (args: string[], io: ValidateIo): ValidateResult => {
   if (args.includes("--help")) {
@@ -38,13 +45,17 @@ const validate = (args: string[], io: ValidateIo): ValidateResult => {
     return {
       code: 2,
       stdout: [],
-      stderr: ["この Node は Temporal に対応していません。Node 26 以上で実行してください。"],
+      stderr: [
+        "この Node は Temporal に対応していません。Node 26 以上で実行してください。",
+      ],
     };
   }
   const unknownOption = args.find((arg) => arg.startsWith("-") && arg !== "-");
   if (args.length === 0 || unknownOption !== undefined) {
     const stderr =
-      unknownOption === undefined ? usage : [`未知のオプション: ${unknownOption}`, ...usage];
+      unknownOption === undefined
+        ? usage
+        : [`未知のオプション: ${unknownOption}`, ...usage];
     return { code: 2, stdout: [], stderr };
   }
 
@@ -65,7 +76,9 @@ const validate = (args: string[], io: ValidateIo): ValidateResult => {
     try {
       json = JSON.parse(stripBom(text));
     } catch (error) {
-      stderr.push(`${name}: JSON として読み込めませんでした: ${messageOf(error)}`);
+      stderr.push(
+        `${name}: JSON として読み込めませんでした: ${messageOf(error)}`,
+      );
       continue;
     }
 

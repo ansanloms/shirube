@@ -26,7 +26,11 @@ export function Timeline({
     <div className="timeline">
       <h1 className="timeline-title">{title}</h1>
       {days.map((day) => (
-        <section key={day.date.toString()} className="timeline-day" data-color={day.colorIndex}>
+        <section
+          key={day.date.toString()}
+          className="timeline-day"
+          data-color={day.colorIndex}
+        >
           <h2 className="timeline-day-heading">{day.label}</h2>
           <ul className="timeline-rows">
             {day.rows.map(({ item, label, pin }) => (
@@ -34,7 +38,9 @@ export function Timeline({
                 key={item.uid}
                 className="timeline-row"
                 data-kind={item.kind}
-                aria-current={pin !== undefined && pin === selected ? "true" : undefined}
+                aria-current={
+                  pin !== undefined && pin === selected ? "true" : undefined
+                }
                 ref={(element) => {
                   if (pin === undefined) {
                     return;
@@ -49,7 +55,9 @@ export function Timeline({
                 <div className="timeline-body">
                   <span className="timeline-time">{label}</span>
                   <div className="timeline-main">
-                    <span className="timeline-kind">{KIND_LABELS[item.kind]}</span>
+                    <span className="timeline-kind">
+                      {KIND_LABELS[item.kind]}
+                    </span>
                     <span className="timeline-item-title">{item.title}</span>
                     {pin === undefined ? null : (
                       <button
@@ -63,13 +71,19 @@ export function Timeline({
                     )}
                   </div>
                   {item.location?.name === undefined ? null : (
-                    <div className="timeline-location">{item.location.name}</div>
+                    <div className="timeline-location">
+                      {item.location.name}
+                    </div>
                   )}
                   {item.links.length === 0 ? null : (
                     <ul className="timeline-links">
                       {item.links.map((link, index) => (
                         <li key={`${link.href}-${index}`}>
-                          <a href={link.href} target="_blank" rel="noreferrer noopener">
+                          <a
+                            href={link.href}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                          >
                             {link.title}
                           </a>
                         </li>

@@ -30,8 +30,13 @@ const failing = (error: unknown) => {
 describe("loadItinerary: 成功", () => {
   test("相対 URL を baseUrl で解決して取得する", async () => {
     const { calls, fetcher } = respondWithJson(group);
-    const result = await loadItinerary("/data/a.json", { baseUrl, fetch: fetcher });
-    expect(calls.map((call) => String(call.input))).toEqual(["https://example.com/data/a.json"]);
+    const result = await loadItinerary("/data/a.json", {
+      baseUrl,
+      fetch: fetcher,
+    });
+    expect(calls.map((call) => String(call.input))).toEqual([
+      "https://example.com/data/a.json",
+    ]);
     expect(result.type).toBe("ok");
     if (result.type === "ok") {
       expect(result.group.title).toBe("山登り");
@@ -45,7 +50,9 @@ describe("loadItinerary: 成功", () => {
       baseUrl,
       fetch: fetcher,
     });
-    expect(calls.map((call) => String(call.input))).toEqual(["http://other.example.org/b.json"]);
+    expect(calls.map((call) => String(call.input))).toEqual([
+      "http://other.example.org/b.json",
+    ]);
     expect(result.type).toBe("ok");
     if (result.type === "ok") {
       expect(result.group.title).toBe("山登り");
@@ -76,7 +83,10 @@ describe("loadItinerary: url", () => {
 
   test("baseUrl が解決できない場合も url で失敗する", async () => {
     const { calls, fetcher } = respondWithJson(group);
-    const result = await loadItinerary("a.json", { baseUrl: "not a url", fetch: fetcher });
+    const result = await loadItinerary("a.json", {
+      baseUrl: "not a url",
+      fetch: fetcher,
+    });
     expect(calls).toHaveLength(0);
     expect(result).toMatchObject({ type: "error", reason: "url" });
     const messages = result.type === "error" ? result.messages : [];
@@ -90,7 +100,9 @@ describe("loadItinerary: fetch", () => {
     const { fetcher } = respondWith("not found", 404);
     const result = await loadItinerary("/a.json", { baseUrl, fetch: fetcher });
     expect(result).toMatchObject({ type: "error", reason: "fetch" });
-    expect(result.type === "error" && result.messages.join("\n")).toContain("404");
+    expect(result.type === "error" && result.messages.join("\n")).toContain(
+      "404",
+    );
     expect(result.type === "error" && result.messages).toHaveLength(1);
   });
 
@@ -98,7 +110,9 @@ describe("loadItinerary: fetch", () => {
     const { fetcher } = failing(new TypeError("network down"));
     const result = await loadItinerary("/a.json", { baseUrl, fetch: fetcher });
     expect(result).toMatchObject({ type: "error", reason: "fetch" });
-    expect(result.type === "error" && result.messages.join("\n")).toContain("network down");
+    expect(result.type === "error" && result.messages.join("\n")).toContain(
+      "network down",
+    );
     const messages = result.type === "error" ? result.messages : [];
     expect(messages).toHaveLength(2);
     expect(messages[1]).toContain("CORS");
@@ -108,7 +122,9 @@ describe("loadItinerary: fetch", () => {
     const { fetcher } = failing("boom");
     const result = await loadItinerary("/a.json", { baseUrl, fetch: fetcher });
     expect(result).toMatchObject({ type: "error", reason: "fetch" });
-    expect(result.type === "error" && result.messages.join("\n")).toContain("boom");
+    expect(result.type === "error" && result.messages.join("\n")).toContain(
+      "boom",
+    );
   });
 });
 
@@ -128,7 +144,9 @@ describe("loadItinerary: schema", () => {
     const { fetcher } = respondWithJson({ ...group, entries: [] });
     const result = await loadItinerary("/a.json", { baseUrl, fetch: fetcher });
     expect(result).toMatchObject({ type: "error", reason: "schema" });
-    expect(result.type === "error" && result.messages).toEqual(["entries: Must not be empty."]);
+    expect(result.type === "error" && result.messages).toEqual([
+      "entries: Must not be empty.",
+    ]);
   });
 
   test("uid の重複は entries[1].uid の形の行になる", async () => {
@@ -160,7 +178,9 @@ describe("loadItinerary: schema", () => {
     const { title: _title, ...withoutTitle } = group;
     const { fetcher } = respondWithJson(withoutTitle);
     const result = await loadItinerary("/a.json", { baseUrl, fetch: fetcher });
-    expect(result.type === "error" && result.messages).toEqual(["title: Must be set."]);
+    expect(result.type === "error" && result.messages).toEqual([
+      "title: Must be set.",
+    ]);
   });
 
   test("オブジェクトでない JSON は path の無い行になる", async () => {
@@ -195,25 +215,46 @@ describe("loadItinerary: convert", () => {
     test("有効な旅程でも fetch を呼ばずに convert で失敗する", async () => {
       vi.stubGlobal("Temporal", undefined);
       const { calls, fetcher } = respondWithJson(group);
-      const result = await loadItinerary("/a.json", { baseUrl, fetch: fetcher });
+      const result = await loadItinerary("/a.json", {
+        baseUrl,
+        fetch: fetcher,
+      });
       expect(calls).toHaveLength(0);
-      expect(result).toEqual({ type: "error", reason: "convert", messages: [message] });
+      expect(result).toEqual({
+        type: "error",
+        reason: "convert",
+        messages: [message],
+      });
     });
 
     test("検査の誤りがある旅程でも schema ではなく convert を返す", async () => {
       vi.stubGlobal("Temporal", undefined);
       const { calls, fetcher } = respondWithJson({ ...group, entries: [] });
-      const result = await loadItinerary("/a.json", { baseUrl, fetch: fetcher });
+      const result = await loadItinerary("/a.json", {
+        baseUrl,
+        fetch: fetcher,
+      });
       expect(calls).toHaveLength(0);
-      expect(result).toEqual({ type: "error", reason: "convert", messages: [message] });
+      expect(result).toEqual({
+        type: "error",
+        reason: "convert",
+        messages: [message],
+      });
     });
 
     test("src が不正でも url ではなく convert を返す", async () => {
       vi.stubGlobal("Temporal", undefined);
       const { calls, fetcher } = respondWithJson(group);
-      const result = await loadItinerary("javascript:alert(1)", { baseUrl, fetch: fetcher });
+      const result = await loadItinerary("javascript:alert(1)", {
+        baseUrl,
+        fetch: fetcher,
+      });
       expect(calls).toHaveLength(0);
-      expect(result).toEqual({ type: "error", reason: "convert", messages: [message] });
+      expect(result).toEqual({
+        type: "error",
+        reason: "convert",
+        messages: [message],
+      });
     });
   });
 });
@@ -229,7 +270,11 @@ describe("loadItinerary: 複数の issue", () => {
     expect(result).toMatchObject({ type: "error", reason: "schema" });
     const messages = result.type === "error" ? result.messages : [];
     expect(messages).toHaveLength(2);
-    expect(messages.some((message) => message.startsWith("title: "))).toBe(true);
-    expect(messages.some((message) => message.startsWith("entries[1].uid: "))).toBe(true);
+    expect(messages.some((message) => message.startsWith("title: "))).toBe(
+      true,
+    );
+    expect(
+      messages.some((message) => message.startsWith("entries[1].uid: ")),
+    ).toBe(true);
   });
 });

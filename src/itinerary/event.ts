@@ -16,10 +16,13 @@ type DateOnlyFields = {
   readonly keywords?: Keywords;
 };
 
-const isDateOnly = ({ showWithoutTime }: DateOnlyFields): boolean => showWithoutTime === true;
+const isDateOnly = ({ showWithoutTime }: DateOnlyFields): boolean =>
+  showWithoutTime === true;
 
 const kindsOf = (keywords: Keywords): readonly string[] =>
-  keywords === undefined ? [] : KINDS.filter((kind) => Object.hasOwn(keywords, kind));
+  keywords === undefined
+    ? []
+    : KINDS.filter((kind) => Object.hasOwn(keywords, kind));
 
 const kindOf = ({ keywords }: DateOnlyFields): string | undefined => {
   const kinds = kindsOf(keywords);
@@ -27,21 +30,28 @@ const kindOf = ({ keywords }: DateOnlyFields): string | undefined => {
 };
 
 const isMultiDay = ({ duration }: DateOnlyFields): boolean => {
-  const match = duration === undefined ? null : DATE_ONLY_DURATION.exec(duration);
+  const match =
+    duration === undefined ? null : DATE_ONLY_DURATION.exec(duration);
   return match !== null && (match[2] === "W" || Number(match[1]) >= 2);
 };
 
 const hasMidnightStart = (event: DateOnlyFields): boolean =>
-  !isDateOnly(event) || event.start === undefined || event.start.endsWith("T00:00:00");
+  !isDateOnly(event) ||
+  event.start === undefined ||
+  event.start.endsWith("T00:00:00");
 
 const hasDateOnlyDuration = (event: DateOnlyFields): boolean =>
-  !isDateOnly(event) || (event.duration !== undefined && DATE_ONLY_DURATION.test(event.duration));
+  !isDateOnly(event) ||
+  (event.duration !== undefined && DATE_ONLY_DURATION.test(event.duration));
 
-const hasOneKind = ({ keywords }: DateOnlyFields): boolean => kindsOf(keywords).length === 1;
+const hasOneKind = ({ keywords }: DateOnlyFields): boolean =>
+  kindsOf(keywords).length === 1;
 
 const hasDateOnlyKind = (event: DateOnlyFields): boolean => {
   const kind = kindOf(event);
-  return !isDateOnly(event) || kind === undefined || DATE_ONLY_KINDS.includes(kind);
+  return (
+    !isDateOnly(event) || kind === undefined || DATE_ONLY_KINDS.includes(kind)
+  );
 };
 
 const isDateOnlyIfDay = (event: DateOnlyFields): boolean =>
@@ -49,11 +59,17 @@ const isDateOnlyIfDay = (event: DateOnlyFields): boolean =>
 
 const hasDayKindIfMultiDay = (event: DateOnlyFields): boolean => {
   const kind = kindOf(event);
-  return !isDateOnly(event) || !isMultiDay(event) || kind === undefined || kind === "day";
+  return (
+    !isDateOnly(event) ||
+    !isMultiDay(event) ||
+    kind === undefined ||
+    kind === "day"
+  );
 };
 
 const isRangeIfMove = (event: DateOnlyFields): boolean =>
-  kindOf(event) !== "move" || (event.duration !== undefined && !isDateOnly(event));
+  kindOf(event) !== "move" ||
+  (event.duration !== undefined && !isDateOnly(event));
 
 const REQUIRED_MESSAGE = "Must be set.";
 
@@ -72,14 +88,23 @@ const TimeOfDaySchema = v.pipe(
 
 const itineraryEntries = v.looseObject(
   {
-    uid: v.pipe(requiredEntry<string>(), v.check(isNotEmpty, "Must not be empty.")),
+    uid: v.pipe(
+      requiredEntry<string>(),
+      v.check(isNotEmpty, "Must not be empty."),
+    ),
     updated: requiredEntry<string>(),
-    title: v.pipe(requiredEntry<string>(), v.check(isNotEmpty, "Must not be empty.")),
+    title: v.pipe(
+      requiredEntry<string>(),
+      v.check(isNotEmpty, "Must not be empty."),
+    ),
     start: requiredEntry<string>(),
     timeZone: requiredEntry<string>(),
     keywords: requiredEntry<Record<string, true>>(),
     "ansanloms.org:cutoff": v.optional(
-      v.object({ time: TimeOfDaySchema, action: v.string("Must be a string.") }, notSetMessage),
+      v.object(
+        { time: TimeOfDaySchema, action: v.string("Must be a string.") },
+        notSetMessage,
+      ),
     ),
     "ansanloms.org:deadline": v.optional(TimeOfDaySchema),
     "ansanloms.org:proposed": v.optional(v.string("Must be a string.")),
@@ -91,12 +116,16 @@ const isObjectInput = (input: unknown): boolean =>
   typeof input === "object" && input !== null && !Array.isArray(input);
 
 const REQUIRED_BY_JSCALENDAR = ["uid", "updated"] as const;
-const PLACEHOLDERS: Readonly<Record<(typeof REQUIRED_BY_JSCALENDAR)[number], string>> = {
+const PLACEHOLDERS: Readonly<
+  Record<(typeof REQUIRED_BY_JSCALENDAR)[number], string>
+> = {
   uid: "",
   updated: "1970-01-01T00:00:00Z",
 };
 
-const fillMissing = (input: Record<string, unknown>): Record<string, unknown> => {
+const fillMissing = (
+  input: Record<string, unknown>,
+): Record<string, unknown> => {
   const filled = { ...input };
   for (const key of REQUIRED_BY_JSCALENDAR) {
     if (!Object.hasOwn(filled, key)) {
@@ -112,12 +141,18 @@ const GroupEntryWithoutRequired = v.pipe(
   GroupEntryEventSchema,
 );
 
-const lenientForNonObject = v.custom<v.InferOutput<typeof itineraryEntries>>(() => true);
+const lenientForNonObject = v.custom<v.InferOutput<typeof itineraryEntries>>(
+  () => true,
+);
 
 export const ItineraryEventSchema = v.pipe(
   v.intersect([
-    v.lazy((input) => (isObjectInput(input) ? GroupEntryWithoutRequired : GroupEntryEventSchema)),
-    v.lazy((input) => (isObjectInput(input) ? itineraryEntries : lenientForNonObject)),
+    v.lazy((input) =>
+      isObjectInput(input) ? GroupEntryWithoutRequired : GroupEntryEventSchema,
+    ),
+    v.lazy((input) =>
+      isObjectInput(input) ? itineraryEntries : lenientForNonObject,
+    ),
   ]),
   v.forward(
     v.partialCheck(
@@ -136,7 +171,11 @@ export const ItineraryEventSchema = v.pipe(
     ["duration"],
   ),
   v.forward(
-    v.partialCheck([["keywords"]], hasOneKind, `Must have exactly one of ${KINDS.join(", ")}.`),
+    v.partialCheck(
+      [["keywords"]],
+      hasOneKind,
+      `Must have exactly one of ${KINDS.join(", ")}.`,
+    ),
     ["keywords"],
   ),
   v.forward(
@@ -183,8 +222,9 @@ export const ItineraryEventSchema = v.pipe(
   v.forward(
     v.partialCheck(
       [["showWithoutTime"], ["ansanloms.org:deadline"]],
-      (event: DateOnlyFields & { readonly "ansanloms.org:deadline"?: unknown }) =>
-        !isDateOnly(event) || event["ansanloms.org:deadline"] === undefined,
+      (
+        event: DateOnlyFields & { readonly "ansanloms.org:deadline"?: unknown },
+      ) => !isDateOnly(event) || event["ansanloms.org:deadline"] === undefined,
       'Must not be set when "showWithoutTime" is true.',
     ),
     ["ansanloms.org:deadline"],

@@ -9,8 +9,10 @@ export type CheckResult =
 export const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-export const failure = <Reason extends string>(reason: Reason, messages: string[]) =>
-  ({ type: "error", reason, messages }) as const;
+export const failure = <Reason extends string>(
+  reason: Reason,
+  messages: string[],
+) => ({ type: "error", reason, messages }) as const;
 
 const pathOf = (issue: v.BaseIssue<unknown>): string =>
   (issue.path ?? []).reduce(
@@ -33,7 +35,11 @@ export const checkItinerary = (json: unknown): CheckResult => {
   }
 
   try {
-    return { type: "ok", group: parsed.output, items: toItineraryItems(parsed.output) };
+    return {
+      type: "ok",
+      group: parsed.output,
+      items: toItineraryItems(parsed.output),
+    };
   } catch (error) {
     return failure("convert", [messageOf(error)]);
   }

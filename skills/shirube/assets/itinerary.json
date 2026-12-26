@@ -35,7 +35,11 @@
       "timeZone": "Asia/Tokyo",
       "keywords": { "checkpoint": true },
       "locations": {
-        "1": { "@type": "Location", "name": "あおば駅", "coordinates": "geo:35.6896,139.7006" }
+        "1": {
+          "@type": "Location",
+          "name": "あおば駅",
+          "coordinates": "geo:35.6896,139.7006"
+        }
       },
       "mainLocationId": "1"
     },
@@ -49,7 +53,11 @@
       "duration": "PT2H",
       "keywords": { "move": true },
       "links": {
-        "route": { "@type": "Link", "href": "https://example.com/route", "title": "経路" }
+        "route": {
+          "@type": "Link",
+          "href": "https://example.com/route",
+          "title": "経路"
+        }
       }
     },
     {
@@ -80,7 +88,11 @@
       "keywords": { "checkpoint": true },
       "ansanloms.org:cutoff": { "time": "13:00", "action": "来た道を戻る" },
       "locations": {
-        "1": { "@type": "Location", "name": "ひがし分岐", "coordinates": "geo:35.6480,139.0300" }
+        "1": {
+          "@type": "Location",
+          "name": "ひがし分岐",
+          "coordinates": "geo:35.6480,139.0300"
+        }
       },
       "mainLocationId": "1"
     },
@@ -97,7 +109,11 @@
       "locations": { "1": { "@type": "Location", "name": "たにあいの宿" } },
       "mainLocationId": "1",
       "links": {
-        "source": { "@type": "Link", "href": "https://example.com/inn", "title": "宿のページ" }
+        "source": {
+          "@type": "Link",
+          "href": "https://example.com/inn",
+          "title": "宿のページ"
+        }
       }
     },
     {

@@ -22,17 +22,23 @@ describe("checkItinerary", () => {
   });
 
   test("timeZone が Factory で duration のある Event は convert を返す", () => {
-    const result = checkItinerary({ ...group, entries: [{ ...stay, timeZone: "Factory" }] });
+    const result = checkItinerary({
+      ...group,
+      entries: [{ ...stay, timeZone: "Factory" }],
+    });
     expect(result).toMatchObject({ type: "error", reason: "convert" });
   });
 
-  test.each(["uid", "updated"])("Event の %s が無ければ Must be set. の 1 行だけ返す", (key) => {
-    const { [key]: _removed, ...broken } = stay as Record<string, unknown>;
-    const result = checkItinerary({ ...group, entries: [broken] });
-    expect(result).toEqual({
-      type: "error",
-      reason: "schema",
-      messages: [`entries[0].${key}: Must be set.`],
-    });
-  });
+  test.each(["uid", "updated"])(
+    "Event の %s が無ければ Must be set. の 1 行だけ返す",
+    (key) => {
+      const { [key]: _removed, ...broken } = stay as Record<string, unknown>;
+      const result = checkItinerary({ ...group, entries: [broken] });
+      expect(result).toEqual({
+        type: "error",
+        reason: "schema",
+        messages: [`entries[0].${key}: Must be set.`],
+      });
+    },
+  );
 });
