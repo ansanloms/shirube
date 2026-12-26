@@ -2,7 +2,13 @@ import * as v from "valibot";
 import { expect, expectTypeOf, test } from "vitest";
 import { ItineraryGroupSchema } from "./group.ts";
 import { type ItineraryItem, toItineraryItems } from "./item.ts";
-import { KIND_LABELS, dayLabel, timeLabel, toPins, toTimelineDays } from "./timeline.ts";
+import {
+  KIND_LABELS,
+  dayLabel,
+  timeLabel,
+  toPins,
+  toTimelineDays,
+} from "./timeline.ts";
 
 const base = {
   "@type": "Event",
@@ -50,19 +56,53 @@ const labelOf = (entry: unknown): string => {
   return timeLabel(item.time);
 };
 
-const withPosition = { locations: { a: { name: "地点", coordinates: "geo:35.6,139.0" } } };
+const withPosition = {
+  locations: { a: { name: "地点", coordinates: "geo:35.6,139.0" } },
+};
 
 test.each<[string, object, string]>([
   ["end なし", { start: "2024-05-03T09:00:00" }, "09:00"],
   ["分が 1 桁", { start: "2024-05-03T09:05:00" }, "09:05"],
-  ["end が同じ日", { start: "2024-05-03T09:00:00", duration: "PT2H40M" }, "09:00–11:40"],
-  ["end が start と同じ時刻", { start: "2024-05-03T09:00:00", duration: "PT0S" }, "09:00"],
-  ["end が別の日", { start: "2024-05-03T20:00:00", duration: "PT14H30M" }, "20:00–5/4 10:30"],
-  ["end が年をまたぐ", { start: "2024-12-31T22:00:00", duration: "PT3H" }, "22:00–1/1 01:00"],
-  ["秒だけ違う (10 秒)", { start: "2024-05-03T09:00:30", duration: "PT10S" }, "09:00"],
-  ["秒だけ違う (59 秒)", { start: "2024-05-03T09:00:00", duration: "PT59S" }, "09:00"],
-  ["分が繰り上がる", { start: "2024-05-03T09:00:30", duration: "PT30S" }, "09:00–09:01"],
-  ["秒は出さない", { start: "2024-05-03T09:00:45", duration: "PT1H" }, "09:00–10:00"],
+  [
+    "end が同じ日",
+    { start: "2024-05-03T09:00:00", duration: "PT2H40M" },
+    "09:00–11:40",
+  ],
+  [
+    "end が start と同じ時刻",
+    { start: "2024-05-03T09:00:00", duration: "PT0S" },
+    "09:00",
+  ],
+  [
+    "end が別の日",
+    { start: "2024-05-03T20:00:00", duration: "PT14H30M" },
+    "20:00–5/4 10:30",
+  ],
+  [
+    "end が年をまたぐ",
+    { start: "2024-12-31T22:00:00", duration: "PT3H" },
+    "22:00–1/1 01:00",
+  ],
+  [
+    "秒だけ違う (10 秒)",
+    { start: "2024-05-03T09:00:30", duration: "PT10S" },
+    "09:00",
+  ],
+  [
+    "秒だけ違う (59 秒)",
+    { start: "2024-05-03T09:00:00", duration: "PT59S" },
+    "09:00",
+  ],
+  [
+    "分が繰り上がる",
+    { start: "2024-05-03T09:00:30", duration: "PT30S" },
+    "09:00–09:01",
+  ],
+  [
+    "秒は出さない",
+    { start: "2024-05-03T09:00:45", duration: "PT1H" },
+    "09:00–10:00",
+  ],
 ])("timeLabel: 時刻あり、%s", (_, fields, label) => {
   expect(labelOf(timed("a", "2024-05-03T09:00:00", fields))).toBe(label);
 });
@@ -111,7 +151,11 @@ test("toTimelineDays: 入力が日付の逆順でも日の昇順に並ぶ", () =
     "2024-05-04",
     "2024-05-05",
   ]);
-  expect(days.map((day) => day.label)).toEqual(["5/3 (金)", "5/4 (土)", "5/5 (日)"]);
+  expect(days.map((day) => day.label)).toEqual([
+    "5/3 (金)",
+    "5/4 (土)",
+    "5/5 (日)",
+  ]);
 });
 
 test("toTimelineDays: 日の中は日付だけが先、時刻の昇順、同時刻は入力順", () => {
@@ -144,7 +188,9 @@ test("toTimelineDays: 日の中は日付だけが先、時刻の昇順、同時�
 });
 
 test("toTimelineDays: 複数日の Event は開始日にだけ出る", () => {
-  const days = toTimelineDays(itemsOf(dated("trip", "2024-05-03T00:00:00", "P3D")));
+  const days = toTimelineDays(
+    itemsOf(dated("trip", "2024-05-03T00:00:00", "P3D")),
+  );
   expect(days).toHaveLength(1);
   expect(days[0]?.rows[0]?.label).toBe("終日 (5/5 まで)");
 });
@@ -153,9 +199,9 @@ test("toTimelineDays: colorIndex は 7 日目で 0 に戻る", () => {
   const entries = Array.from({ length: 7 }, (_, index) =>
     timed(`e${index}`, `2024-05-0${index + 1}T09:00:00`),
   );
-  expect(toTimelineDays(itemsOf(...entries)).map((day) => day.colorIndex)).toEqual([
-    0, 1, 2, 3, 4, 5, 0,
-  ]);
+  expect(
+    toTimelineDays(itemsOf(...entries)).map((day) => day.colorIndex),
+  ).toEqual([0, 1, 2, 3, 4, 5, 0]);
 });
 
 test("toTimelineDays: pin は座標のある行だけに表示順で 1 から振り、日をまたいで続く", () => {
@@ -165,10 +211,14 @@ test("toTimelineDays: pin は座標のある行だけに表示順で 1 から振
       timed("d1-late-pin", "2024-05-03T12:00:00", withPosition),
       timed("d1-none", "2024-05-03T10:00:00"),
       timed("d1-early-pin", "2024-05-03T08:00:00", withPosition),
-      timed("d1-name-only", "2024-05-03T11:00:00", { locations: { a: { name: "名前だけ" } } }),
+      timed("d1-name-only", "2024-05-03T11:00:00", {
+        locations: { a: { name: "名前だけ" } },
+      }),
     ),
   );
-  expect(days.map((day) => day.rows.map((row) => [row.item.uid, row.pin]))).toEqual([
+  expect(
+    days.map((day) => day.rows.map((row) => [row.item.uid, row.pin])),
+  ).toEqual([
     [
       ["d1-early-pin", 1],
       ["d1-none", undefined],
@@ -201,7 +251,9 @@ test("toPins: 座標のある行だけを表示順に並べ、pin は toTimeline
     itemsOf(
       timed("d2-pin", "2024-05-04T09:00:00", withPosition),
       timed("d1-none", "2024-05-03T10:00:00"),
-      timed("d1-name-only", "2024-05-03T11:00:00", { locations: { a: { name: "名前だけ" } } }),
+      timed("d1-name-only", "2024-05-03T11:00:00", {
+        locations: { a: { name: "名前だけ" } },
+      }),
       timed("d1-pin", "2024-05-03T08:00:00", withPosition),
     ),
   );
@@ -214,7 +266,10 @@ test("toPins: colorIndex・label・座標・locationName を行から引く", ()
   const pins = toPins(
     toTimelineDays(
       itemsOf(
-        timed("a", "2024-05-03T09:00:00", { duration: "PT1H", ...withPosition }),
+        timed("a", "2024-05-03T09:00:00", {
+          duration: "PT1H",
+          ...withPosition,
+        }),
         timed("b", "2024-05-04T10:30:00", {
           locations: { a: { coordinates: "geo:35.6,139.0" } },
         }),
@@ -249,5 +304,7 @@ test("toPins: 空配列", () => {
 
 test("型: toTimelineDays", () => {
   expectTypeOf(toTimelineDays).parameter(0).toEqualTypeOf<ItineraryItem[]>();
-  expectTypeOf(toTimelineDays).returns.items.toHaveProperty("colorIndex").toEqualTypeOf<number>();
+  expectTypeOf(toTimelineDays)
+    .returns.items.toHaveProperty("colorIndex")
+    .toEqualTypeOf<number>();
 });

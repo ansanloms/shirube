@@ -34,7 +34,10 @@ export const LocationSchema = v.pipe(
     links: v.optional(
       v.pipe(
         idMap(LinkSchema),
-        v.check((links) => Object.keys(links).length > 0, "Must be one or more Links, or omitted."),
+        v.check(
+          (links) => Object.keys(links).length > 0,
+          "Must be one or more Links, or omitted.",
+        ),
       ),
     ),
   }),

@@ -7,7 +7,10 @@ const isNonArrayObject = (input: unknown): input is Record<string, unknown> =>
 export const objectOnly = () =>
   v.custom<Record<string, unknown>>(isNonArrayObject, "Must be an object.");
 
-const mapOf = <const TKey extends v.GenericSchema<string>, const TValue extends v.GenericSchema>(
+const mapOf = <
+  const TKey extends v.GenericSchema<string>,
+  const TValue extends v.GenericSchema,
+>(
   key: TKey,
   value: TValue,
 ) =>
@@ -22,7 +25,13 @@ const mapOf = <const TKey extends v.GenericSchema<string>, const TValue extends 
       }
       const input: Record<string, unknown> = dataset.value;
       for (const [k, entry] of Object.entries(input)) {
-        const item = { type: "object", origin: "key", input, key: k, value: entry } as const;
+        const item = {
+          type: "object",
+          origin: "key",
+          input,
+          key: k,
+          value: entry,
+        } as const;
         const keyResult = v.safeParse(key, k);
         for (const issue of keyResult.issues ?? []) {
           addIssue({
@@ -56,5 +65,6 @@ export const idMap = <const TValue extends v.GenericSchema>(value: TValue) =>
   mapOf(IdSchema, value);
 
 // draft 1.4.2
-export const stringMap = <const TValue extends v.GenericSchema>(value: TValue) =>
-  mapOf(v.string(), value);
+export const stringMap = <const TValue extends v.GenericSchema>(
+  value: TValue,
+) => mapOf(v.string(), value);

@@ -43,21 +43,25 @@ const isLeapYear = (year: number): boolean =>
   year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 
 const daysInMonth = (year: number, month: number): number =>
-  month === 2 ? (isLeapYear(year) ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31;
+  month === 2
+    ? isLeapYear(year)
+      ? 29
+      : 28
+    : [4, 6, 9, 11].includes(month)
+      ? 30
+      : 31;
 
 // RFC 3339 5.6・5.7
 // 秒の 60 は RFC 3339 の文法が許し、draft が禁じていない。
 // UTC は閏秒が月末の 23:59 にしか入らないので、その場合に限る。
 // Local はオフセットが分からないので、限らない。
-const hasValidDateTimeValues = (match: RegExpExecArray, isUtc: boolean): boolean => {
-  const [year, month, day, hour, minute, second] = match.slice(1).map(Number) as [
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ];
+const hasValidDateTimeValues = (
+  match: RegExpExecArray,
+  isUtc: boolean,
+): boolean => {
+  const [year, month, day, hour, minute, second] = match
+    .slice(1)
+    .map(Number) as [number, number, number, number, number, number];
   return (
     month >= 1 &&
     month <= 12 &&
@@ -66,7 +70,9 @@ const hasValidDateTimeValues = (match: RegExpExecArray, isUtc: boolean): boolean
     hour <= 23 &&
     minute <= 59 &&
     second <= 60 &&
-    (!isUtc || second < 60 || (day === daysInMonth(year, month) && hour === 23 && minute === 59))
+    (!isUtc ||
+      second < 60 ||
+      (day === daysInMonth(year, month) && hour === 23 && minute === 59))
   );
 };
 
@@ -81,14 +87,20 @@ const isDateTime =
 export const UtcDateTimeSchema = v.pipe(
   v.string(),
   v.regex(UTC_DATE_TIME, "Must be in the format YYYY-MM-DDTHH:MM:SSZ."),
-  v.check(isDateTime(UTC_DATE_TIME, true), "Must be an existing date and time."),
+  v.check(
+    isDateTime(UTC_DATE_TIME, true),
+    "Must be an existing date and time.",
+  ),
 );
 
 // draft 1.5.5
 export const LocalDateTimeSchema = v.pipe(
   v.string(),
   v.regex(LOCAL_DATE_TIME, "Must be in the format YYYY-MM-DDTHH:MM:SS."),
-  v.check(isDateTime(LOCAL_DATE_TIME, false), "Must be an existing date and time."),
+  v.check(
+    isDateTime(LOCAL_DATE_TIME, false),
+    "Must be an existing date and time.",
+  ),
 );
 
 const DIGIT = "[0-9]";
@@ -110,7 +122,10 @@ export const DurationSchema = v.pipe(
 // draft 1.5.8
 export const TimeZoneIdSchema = v.pipe(
   v.string(),
-  v.check((value) => TIME_ZONE_NAMES.has(value), "Must be a name in the IANA Time Zone Database."),
+  v.check(
+    (value) => TIME_ZONE_NAMES.has(value),
+    "Must be a name in the IANA Time Zone Database.",
+  ),
 );
 
 // draft 1.9.1
@@ -182,7 +197,9 @@ const isValidGeoUri = (value: string): boolean => {
 };
 
 // RFC 5870 3.3・3.4.2
-export const parseGeoUri = (value: string): { latitude: number; longitude: number } | undefined => {
+export const parseGeoUri = (
+  value: string,
+): { latitude: number; longitude: number } | undefined => {
   const parts = matchGeoUri(value);
   return parts !== undefined && isWgs84(parts.crs) && isWithinWgs84(parts)
     ? { latitude: Number(parts.latitude), longitude: Number(parts.longitude) }
@@ -192,5 +209,8 @@ export const parseGeoUri = (value: string): { latitude: number; longitude: numbe
 // RFC 5870 3.3・3.4
 export const GeoUriSchema = v.pipe(
   v.string(),
-  v.check(isValidGeoUri, "Must be a geo URI in the format geo:latitude,longitude."),
+  v.check(
+    isValidGeoUri,
+    "Must be a geo URI in the format geo:latitude,longitude.",
+  ),
 );

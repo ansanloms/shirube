@@ -1,10 +1,17 @@
 import * as v from "valibot";
 import { expect, expectTypeOf, test } from "vitest";
-import { type Event, EventSchema, type GroupEntryEvent, GroupEntryEventSchema } from "./event.ts";
+import {
+  type Event,
+  EventSchema,
+  type GroupEntryEvent,
+  GroupEntryEventSchema,
+} from "./event.ts";
 
 const label = (value: unknown): string => {
   const text = JSON.stringify(value) ?? String(value);
-  return text.length > 60 ? `${text.slice(0, 30)}... (${text.length} 文字)` : text;
+  return text.length > 60
+    ? `${text.slice(0, 30)}... (${text.length} 文字)`
+    : text;
 };
 
 const defineCases = (
@@ -47,7 +54,10 @@ const entry = {
 const location = { name: "Room" };
 const link = { href: "https://example.com/a.png" };
 const withoutKey = (key: string): Record<string, unknown> => {
-  const copy: Record<string, unknown> = { ...base, start: "2020-01-15T13:00:00" };
+  const copy: Record<string, unknown> = {
+    ...base,
+    start: "2020-01-15T13:00:00",
+  };
   delete copy[key];
   return copy;
 };
@@ -137,7 +147,9 @@ defineCases(
       locations: { mlab: { name: "Math Lab I, Department of Mathematics" } },
       recurrenceRule: { frequency: "weekly", until: "2020-06-24T09:00:00" },
       recurrenceOverrides: {
-        "2020-01-07T14:00:00": { title: "Introduction to Calculus I (optional)" },
+        "2020-01-07T14:00:00": {
+          title: "Introduction to Calculus I (optional)",
+        },
         "2020-04-01T09:00:00": { excluded: true },
         "2020-06-24T09:00:00": {
           title: "Calculus I Exam",
@@ -151,7 +163,9 @@ defineCases(
     {
       ...base,
       uid: "715ed4c5-3cf5-427f-927c-db40cdd63894",
-      relatedTo: { "32859916-af7a-4599-82ed-32a4315b4fe7": { relation: { next: true } } },
+      relatedTo: {
+        "32859916-af7a-4599-82ed-32a4315b4fe7": { relation: { next: true } },
+      },
       title: "Departmental meeting",
       start: "2025-01-07T14:00:00",
       timeZone: "Australia/Melbourne",
@@ -163,7 +177,9 @@ defineCases(
     {
       ...base,
       uid: "32859916-af7a-4599-82ed-32a4315b4fe7",
-      relatedTo: { "715ed4c5-3cf5-427f-927c-db40cdd63894": { relation: { first: true } } },
+      relatedTo: {
+        "715ed4c5-3cf5-427f-927c-db40cdd63894": { relation: { first: true } },
+      },
       title: "Departmental meeting",
       start: "2025-03-05T15:00:00",
       timeZone: "Australia/Melbourne",
@@ -185,7 +201,8 @@ defineCases(
         },
       },
       recurrenceRule: { frequency: "weekly" },
-      organizerCalendarAddress: "mailto:f245f875-7f63-4a5e-a2c8@schedule.example.com",
+      organizerCalendarAddress:
+        "mailto:f245f875-7f63-4a5e-a2c8@schedule.example.com",
       participants: {
         dG9tQGZvb2Jhci5xlLmNvbQ: {
           name: "Tom Tool",
@@ -203,7 +220,8 @@ defineCases(
       },
       recurrenceOverrides: {
         "2020-03-04T09:00:00": {
-          "participants/dG9tQGZvb2Jhci5xlLmNvbQ/participationStatus": "declined",
+          "participants/dG9tQGZvb2Jhci5xlLmNvbQ/participationStatus":
+            "declined",
         },
       },
     },
@@ -212,7 +230,12 @@ defineCases(
 );
 
 // draft 5.2
-defineCases("GroupEntryEventSchema の draft 5.2 の例", GroupEntryEventSchema, [entry], []);
+defineCases(
+  "GroupEntryEventSchema の draft 5.2 の例",
+  GroupEntryEventSchema,
+  [entry],
+  [],
+);
 test("EventSchema: draft 5.2 の entries の中の Event は version が無いので通さない", () => {
   expect(v.safeParse(EventSchema, entry).success).toBe(false);
 });
@@ -244,7 +267,10 @@ defineCases(
     },
     { ...withStart, links: { a: link } },
     { ...withStart, keywords: { a: true } },
-    { ...withStart, categories: { "http://example.com/categories/music/r-b": true } },
+    {
+      ...withStart,
+      categories: { "http://example.com/categories/music/r-b": true },
+    },
     { ...withStart, timeZone: "Asia/Tokyo" },
     { ...withStart, timeZone: "Asia/Tokyo", endTimeZone: "Europe/Berlin" },
     { ...withStart, duration: "PT0S" },
@@ -254,7 +280,13 @@ defineCases(
     { ...base, method: "" },
     { ...withStart, method: "request" },
     // 検査しないプロパティとベンダー拡張
-    { ...withStart, recurrenceRule: 1, participants: [], alerts: "x", priority: "high" },
+    {
+      ...withStart,
+      recurrenceRule: 1,
+      participants: [],
+      alerts: "x",
+      priority: "high",
+    },
     { ...withStart, "example.com:foo": 1 },
     { ...withStart, constructor: 1 },
   ],
@@ -292,8 +324,16 @@ defineCases(
     { ...withStart, mainLocationId: "a" },
     { ...withStart, locations: { a: location }, mainLocationId: "b" },
     { ...withStart, locations: { a: location }, mainLocationId: "constructor" },
-    { ...withStart, locations: { a: { locationTypes: {} } }, mainLocationId: "a" },
-    { ...withStart, locations: { a: { coordinates: "geo:1,2" } }, mainLocationId: "a" },
+    {
+      ...withStart,
+      locations: { a: { locationTypes: {} } },
+      mainLocationId: "a",
+    },
+    {
+      ...withStart,
+      locations: { a: { coordinates: "geo:1,2" } },
+      mainLocationId: "a",
+    },
     { ...withStart, locations: { a: location }, mainLocationId: "a b" },
     { ...withStart, links: { a: {} } },
     { ...withStart, keywords: { a: false } },
@@ -323,7 +363,12 @@ defineCases(
   [
     { ...entry, "example.com:foo": 1 },
     { ...entry, recurrenceRule: { frequency: "daily" } },
-    { "@type": "Event", uid: "u", updated: "2020-01-02T18:23:04Z", method: "request" },
+    {
+      "@type": "Event",
+      uid: "u",
+      updated: "2020-01-02T18:23:04Z",
+      method: "request",
+    },
     { "@type": "Event", uid: "u", updated: "2020-01-02T18:23:04Z", method: "" },
   ],
   [
@@ -333,7 +378,12 @@ defineCases(
     { ...entry, version: null },
     { ...base, start: "2020-01-15T13:00:00" },
     { "@type": "Event", uid: "u", updated: "2020-01-02T18:23:04Z" },
-    { "@type": "Event", uid: "u", updated: "2020-01-02T18:23:04Z", method: null },
+    {
+      "@type": "Event",
+      uid: "u",
+      updated: "2020-01-02T18:23:04Z",
+      method: null,
+    },
     { "@type": "Event", uid: "u", updated: "2020-01-02T18:23:04Z", method: 1 },
     { ...entry, "@type": "Group" },
     { ...entry, uid: undefined },
@@ -345,7 +395,11 @@ defineCases(
 );
 
 test("EventSchema: 検査しないプロパティとベンダー拡張は出力に残る", () => {
-  const input = { ...withStart, recurrenceRule: { frequency: "daily" }, "example.com:foo": 1 };
+  const input = {
+    ...withStart,
+    recurrenceRule: { frequency: "daily" },
+    "example.com:foo": 1,
+  };
   const result = v.safeParse(EventSchema, input);
   expect(result.success).toBe(true);
   expect(result.output).toEqual(input);
@@ -372,17 +426,30 @@ test("EventSchema: mainLocationId は locations に自身のキー constructor �
 });
 
 test("EventSchema: relatedTo のキー constructor・__proto__ も値を検査する", () => {
-  const accepted = JSON.parse(`{"relatedTo":{"constructor":{},"__proto__":{}}}`);
-  expect(v.safeParse(EventSchema, { ...withStart, ...accepted }).success).toBe(true);
+  const accepted = JSON.parse(
+    `{"relatedTo":{"constructor":{},"__proto__":{}}}`,
+  );
+  expect(v.safeParse(EventSchema, { ...withStart, ...accepted }).success).toBe(
+    true,
+  );
   const rejected = JSON.parse('{"relatedTo":{"constructor":1}}');
-  expect(v.safeParse(EventSchema, { ...withStart, ...rejected }).success).toBe(false);
+  expect(v.safeParse(EventSchema, { ...withStart, ...rejected }).success).toBe(
+    false,
+  );
 });
 
-const paths = (schema: v.GenericSchema, value: unknown): (string | undefined)[] =>
-  (v.safeParse(schema, value).issues ?? []).map((issue) => v.getDotPath(issue) ?? undefined);
+const paths = (
+  schema: v.GenericSchema,
+  value: unknown,
+): (string | undefined)[] =>
+  (v.safeParse(schema, value).issues ?? []).map(
+    (issue) => v.getDotPath(issue) ?? undefined,
+  );
 
 test("EventSchema: プロパティ同士の検査の issue の path は対象のプロパティを指す", () => {
-  expect(paths(EventSchema, { ...withStart, mainLocationId: "a" })).toEqual(["mainLocationId"]);
+  expect(paths(EventSchema, { ...withStart, mainLocationId: "a" })).toEqual([
+    "mainLocationId",
+  ]);
   expect(
     paths(EventSchema, {
       ...withStart,
@@ -390,7 +457,9 @@ test("EventSchema: プロパティ同士の検査の issue の path は対象の
       mainLocationId: "a",
     }),
   ).toEqual(["mainLocationId"]);
-  expect(paths(EventSchema, { ...withStart, endTimeZone: "Asia/Tokyo" })).toEqual(["endTimeZone"]);
+  expect(
+    paths(EventSchema, { ...withStart, endTimeZone: "Asia/Tokyo" }),
+  ).toEqual(["endTimeZone"]);
   expect(paths(EventSchema, base)).toEqual(["start"]);
 });
 
@@ -401,17 +470,30 @@ test("EventSchema: method の issue の path は method を指す", () => {
 });
 
 test("GroupEntryEventSchema: version の issue の path は version を指す", () => {
-  expect(paths(GroupEntryEventSchema, { ...entry, version: "2.0" })).toEqual(["version"]);
-  expect(paths(GroupEntryEventSchema, { ...entry, version: undefined })).toEqual(["version"]);
+  expect(paths(GroupEntryEventSchema, { ...entry, version: "2.0" })).toEqual([
+    "version",
+  ]);
+  expect(
+    paths(GroupEntryEventSchema, { ...entry, version: undefined }),
+  ).toEqual(["version"]);
 });
 
 test("EventSchema: ほかのプロパティの誤りがあってもプロパティ同士の検査の issue が出る", () => {
   const { uid: _uid, ...withoutUid } = withStart;
   expect(
-    paths(EventSchema, { ...withoutUid, timeZone: undefined, endTimeZone: "Asia/Tokyo" }),
+    paths(EventSchema, {
+      ...withoutUid,
+      timeZone: undefined,
+      endTimeZone: "Asia/Tokyo",
+    }),
   ).toEqual(expect.arrayContaining(["uid", "endTimeZone"]));
   expect(
-    paths(EventSchema, { ...withStart, uid: 1, locations: { a: location }, mainLocationId: "zz" }),
+    paths(EventSchema, {
+      ...withStart,
+      uid: 1,
+      locations: { a: location },
+      mainLocationId: "zz",
+    }),
   ).toEqual(expect.arrayContaining(["uid", "mainLocationId"]));
   expect(paths(EventSchema, { ...base, title: 1 })).toEqual(
     expect.arrayContaining(["title", "start"]),
@@ -420,9 +502,9 @@ test("EventSchema: ほかのプロパティの誤りがあってもプロパテ�
 
 test("GroupEntryEventSchema: ほかのプロパティの誤りがあっても version の issue が出る", () => {
   const { uid: _uid, ...withoutUid } = entry;
-  expect(paths(GroupEntryEventSchema, { ...withoutUid, version: "2.0" })).toEqual(
-    expect.arrayContaining(["uid", "version"]),
-  );
+  expect(
+    paths(GroupEntryEventSchema, { ...withoutUid, version: "2.0" }),
+  ).toEqual(expect.arrayContaining(["uid", "version"]));
 });
 
 test("Event・GroupEntryEvent の型は looseObject の定義どおりになる", () => {

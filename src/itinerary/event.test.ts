@@ -4,7 +4,9 @@ import { type ItineraryEvent, ItineraryEventSchema } from "./event.ts";
 
 const label = (value: unknown): string => {
   const text = JSON.stringify(value) ?? String(value);
-  return text.length > 60 ? `${text.slice(0, 30)}... (${text.length} 文字)` : text;
+  return text.length > 60
+    ? `${text.slice(0, 30)}... (${text.length} 文字)`
+    : text;
 };
 
 const defineCases = (
@@ -41,8 +43,17 @@ const stay = {
   locations: { a: { name: "山頂" } },
   mainLocationId: "a",
 };
-const move = { ...base, start: "2024-05-03T08:00:00", duration: "PT2H", keywords: { move: true } };
-const checkpoint = { ...base, start: "2024-05-03T09:00:00", keywords: { checkpoint: true } };
+const move = {
+  ...base,
+  start: "2024-05-03T08:00:00",
+  duration: "PT2H",
+  keywords: { move: true },
+};
+const checkpoint = {
+  ...base,
+  start: "2024-05-03T09:00:00",
+  keywords: { checkpoint: true },
+};
 const dateOnly = {
   ...base,
   showWithoutTime: true,
@@ -53,7 +64,10 @@ const dateOnly = {
 const task = { ...dateOnly, keywords: { task: true } };
 const cutoff = { time: "17:30", action: "Close the gate" };
 
-const withoutKey = (value: Record<string, unknown>, key: string): Record<string, unknown> => {
+const withoutKey = (
+  value: Record<string, unknown>,
+  key: string,
+): Record<string, unknown> => {
   const copy = { ...value };
   delete copy[key];
   return copy;
@@ -78,7 +92,16 @@ defineCases(
     { ...checkpoint, "ansanloms.org:deadline": "23:59" },
     { ...checkpoint, "ansanloms.org:proposed": "Station A" },
     { ...checkpoint, "ansanloms.org:cutoff": undefined },
-    { ...stay, keywords: { stay: true, latest: true, hike: true, unverified: true, spare: true } },
+    {
+      ...stay,
+      keywords: {
+        stay: true,
+        latest: true,
+        hike: true,
+        unverified: true,
+        spare: true,
+      },
+    },
     { ...stay, "example.com:foo": 1, recurrenceRule: { frequency: "daily" } },
     { ...checkpoint, showWithoutTime: false },
     { ...checkpoint, start: "2024-05-03T00:00:00" },
@@ -119,7 +142,12 @@ defineCases(
     { ...task, duration: "P2D" },
     { ...task, duration: "P1W" },
     withoutKey(move, "duration"),
-    { ...move, showWithoutTime: true, start: "2024-05-03T00:00:00", duration: "P1D" },
+    {
+      ...move,
+      showWithoutTime: true,
+      start: "2024-05-03T00:00:00",
+      duration: "P1D",
+    },
     { ...dateOnly, "ansanloms.org:cutoff": cutoff },
     { ...dateOnly, "ansanloms.org:deadline": "08:00" },
     { ...checkpoint, "ansanloms.org:cutoff": { time: "24:00", action: "x" } },
@@ -149,7 +177,10 @@ test("ItineraryEventSchema: 検査しないプロパティとベンダー拡張�
   expect(result.output).toEqual(input);
 });
 
-const keys = (schema: v.GenericSchema, value: unknown): (readonly (string | number)[])[] =>
+const keys = (
+  schema: v.GenericSchema,
+  value: unknown,
+): (readonly (string | number)[])[] =>
   (v.safeParse(schema, value).issues ?? []).map((issue) =>
     (issue.path ?? []).map((item) => item.key as string | number),
   );
@@ -157,28 +188,42 @@ const keys = (schema: v.GenericSchema, value: unknown): (readonly (string | numb
 test("ItineraryEventSchema: プロパティ同士の検査の issue の path は対象のプロパティを指す", () => {
   const dateOnlyTime = { ...dateOnly, start: "2024-05-03T09:00:00" };
   expect(keys(ItineraryEventSchema, dateOnlyTime)).toEqual([["start"]]);
-  expect(keys(ItineraryEventSchema, withoutKey(dateOnly, "duration"))).toEqual([["duration"]]);
-  expect(keys(ItineraryEventSchema, { ...dateOnly, keywords: { stay: true } })).toEqual([
+  expect(keys(ItineraryEventSchema, withoutKey(dateOnly, "duration"))).toEqual([
+    ["duration"],
+  ]);
+  expect(
+    keys(ItineraryEventSchema, { ...dateOnly, keywords: { stay: true } }),
+  ).toEqual([["keywords"]]);
+  expect(
+    keys(ItineraryEventSchema, { ...checkpoint, keywords: { day: true } }),
+  ).toEqual([["keywords"]]);
+  expect(keys(ItineraryEventSchema, { ...task, duration: "P2D" })).toEqual([
     ["keywords"],
   ]);
-  expect(keys(ItineraryEventSchema, { ...checkpoint, keywords: { day: true } })).toEqual([
+  expect(keys(ItineraryEventSchema, withoutKey(move, "duration"))).toEqual([
     ["keywords"],
   ]);
-  expect(keys(ItineraryEventSchema, { ...task, duration: "P2D" })).toEqual([["keywords"]]);
-  expect(keys(ItineraryEventSchema, withoutKey(move, "duration"))).toEqual([["keywords"]]);
-  expect(keys(ItineraryEventSchema, { ...dateOnly, "ansanloms.org:cutoff": cutoff })).toEqual([
-    ["ansanloms.org:cutoff"],
-  ]);
-  expect(keys(ItineraryEventSchema, { ...dateOnly, "ansanloms.org:deadline": "08:00" })).toEqual([
-    ["ansanloms.org:deadline"],
-  ]);
+  expect(
+    keys(ItineraryEventSchema, { ...dateOnly, "ansanloms.org:cutoff": cutoff }),
+  ).toEqual([["ansanloms.org:cutoff"]]);
+  expect(
+    keys(ItineraryEventSchema, {
+      ...dateOnly,
+      "ansanloms.org:deadline": "08:00",
+    }),
+  ).toEqual([["ansanloms.org:deadline"]]);
 });
 
 test("ItineraryEventSchema: 種別が 1 つに決まらない Event は keywords の issue だけが出る", () => {
-  expect(keys(ItineraryEventSchema, { ...dateOnly, keywords: {} })).toEqual([["keywords"]]);
-  expect(keys(ItineraryEventSchema, { ...dateOnly, keywords: { stay: true, move: true } })).toEqual(
-    [["keywords"]],
-  );
+  expect(keys(ItineraryEventSchema, { ...dateOnly, keywords: {} })).toEqual([
+    ["keywords"],
+  ]);
+  expect(
+    keys(ItineraryEventSchema, {
+      ...dateOnly,
+      keywords: { stay: true, move: true },
+    }),
+  ).toEqual([["keywords"]]);
 });
 
 test("ItineraryEventSchema: 旅程側の値の issue の path は値の中を指す", () => {
@@ -189,14 +234,20 @@ test("ItineraryEventSchema: 旅程側の値の issue の path は値の中を指
     }),
   ).toEqual([["ansanloms.org:cutoff", "time"]]);
   expect(
-    keys(ItineraryEventSchema, { ...checkpoint, "ansanloms.org:cutoff": { time: "17:30" } }),
+    keys(ItineraryEventSchema, {
+      ...checkpoint,
+      "ansanloms.org:cutoff": { time: "17:30" },
+    }),
   ).toEqual([["ansanloms.org:cutoff", "action"]]);
 });
 
 test("ItineraryEventSchema: JSCalendar 側の誤りと旅程側の誤りが 1 回の検査で両方出る", () => {
-  expect(keys(ItineraryEventSchema, { ...withoutKey(stay, "updated"), keywords: {} })).toEqual(
-    expect.arrayContaining([["updated"], ["keywords"]]),
-  );
+  expect(
+    keys(ItineraryEventSchema, {
+      ...withoutKey(stay, "updated"),
+      keywords: {},
+    }),
+  ).toEqual(expect.arrayContaining([["updated"], ["keywords"]]));
   expect(
     keys(ItineraryEventSchema, {
       ...dateOnly,
@@ -207,18 +258,27 @@ test("ItineraryEventSchema: JSCalendar 側の誤りと旅程側の誤りが 1 �
 });
 
 test("ItineraryEventSchema: JSCalendar 側が検査するプロパティの誤りの issue は 1 件だけ出る", () => {
-  expect(keys(ItineraryEventSchema, { ...stay, title: 1 })).toEqual([["title"]]);
+  expect(keys(ItineraryEventSchema, { ...stay, title: 1 })).toEqual([
+    ["title"],
+  ]);
   expect(keys(ItineraryEventSchema, { ...stay, uid: 1 })).toEqual([["uid"]]);
-  expect(keys(ItineraryEventSchema, { ...stay, start: 1 })).toEqual([["start"]]);
-  expect(keys(ItineraryEventSchema, { ...stay, timeZone: 1 })).toEqual([["timeZone"]]);
-  expect(keys(ItineraryEventSchema, withoutKey(stay, "uid"))).toEqual([["uid"]]);
+  expect(keys(ItineraryEventSchema, { ...stay, start: 1 })).toEqual([
+    ["start"],
+  ]);
+  expect(keys(ItineraryEventSchema, { ...stay, timeZone: 1 })).toEqual([
+    ["timeZone"],
+  ]);
+  expect(keys(ItineraryEventSchema, withoutKey(stay, "uid"))).toEqual([
+    ["uid"],
+  ]);
   expect(keys(ItineraryEventSchema, [stay])).toEqual([[]]);
   expect(keys(ItineraryEventSchema, null)).toEqual([[]]);
 });
 
 const messages = (value: unknown): string[] =>
   (v.safeParse(ItineraryEventSchema, value).issues ?? []).map(
-    (issue) => `${(issue.path ?? []).map((item) => String(item.key)).join(".")}: ${issue.message}`,
+    (issue) =>
+      `${(issue.path ?? []).map((item) => String(item.key)).join(".")}: ${issue.message}`,
   );
 
 test.each(["uid", "updated"])(
@@ -243,13 +303,21 @@ test("ItineraryEvent の型は必須のプロパティを undefined なしの型
   expectTypeOf<ItineraryEvent["timeZone"]>().toEqualTypeOf<string>();
   expectTypeOf<ItineraryEvent["title"]>().toEqualTypeOf<string>();
   expectTypeOf<ItineraryEvent["start"]>().toEqualTypeOf<string>();
-  expectTypeOf<ItineraryEvent["keywords"]>().toEqualTypeOf<Record<string, true>>();
+  expectTypeOf<ItineraryEvent["keywords"]>().toEqualTypeOf<
+    Record<string, true>
+  >();
   expectTypeOf<ItineraryEvent["ansanloms.org:cutoff"]>().toEqualTypeOf<
     { time: string; action: string } | undefined
   >();
-  expectTypeOf<ItineraryEvent["ansanloms.org:deadline"]>().toEqualTypeOf<string | undefined>();
-  expectTypeOf<ItineraryEvent["ansanloms.org:proposed"]>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<ItineraryEvent["ansanloms.org:deadline"]>().toEqualTypeOf<
+    string | undefined
+  >();
+  expectTypeOf<ItineraryEvent["ansanloms.org:proposed"]>().toEqualTypeOf<
+    string | undefined
+  >();
   expectTypeOf<ItineraryEvent["uid"]>().toEqualTypeOf<string>();
   expectTypeOf<ItineraryEvent["updated"]>().toEqualTypeOf<string>();
-  expectTypeOf<ItineraryEvent["duration"]>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<ItineraryEvent["duration"]>().toEqualTypeOf<
+    string | undefined
+  >();
 });

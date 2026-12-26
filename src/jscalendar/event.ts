@@ -12,7 +12,9 @@ import {
   UtcDateTimeSchema,
 } from "./types.ts";
 
-type Locations = Readonly<Record<string, { readonly name?: string | undefined }>>;
+type Locations = Readonly<
+  Record<string, { readonly name?: string | undefined }>
+>;
 
 // draft 3.2.6
 const hasNamedLocation = ({
@@ -50,7 +52,8 @@ const hasStartOrMethod = ({
   readonly method?: string | undefined;
 }): boolean => start !== undefined || method !== undefined;
 
-const MAIN_LOCATION_MESSAGE = 'Must match a key in "locations" whose Location has "name".';
+const MAIN_LOCATION_MESSAGE =
+  'Must match a key in "locations" whose Location has "name".';
 const END_TIME_ZONE_MESSAGE = 'Must not be set unless "timeZone" is set.';
 const START_MESSAGE = 'Must be set unless "method" is set.';
 
@@ -106,14 +109,25 @@ export const EventSchema = v.pipe(
     version: v.literal("2.0", 'Must be "2.0".'),
   }),
   v.forward(
-    v.partialCheck([["mainLocationId"], ["locations"]], hasNamedLocation, MAIN_LOCATION_MESSAGE),
+    v.partialCheck(
+      [["mainLocationId"], ["locations"]],
+      hasNamedLocation,
+      MAIN_LOCATION_MESSAGE,
+    ),
     ["mainLocationId"],
   ),
   v.forward(
-    v.partialCheck([["endTimeZone"], ["timeZone"]], hasTimeZoneForEnd, END_TIME_ZONE_MESSAGE),
+    v.partialCheck(
+      [["endTimeZone"], ["timeZone"]],
+      hasTimeZoneForEnd,
+      END_TIME_ZONE_MESSAGE,
+    ),
     ["endTimeZone"],
   ),
-  v.forward(v.partialCheck([["start"], ["method"]], hasStartOrMethod, START_MESSAGE), ["start"]),
+  v.forward(
+    v.partialCheck([["start"], ["method"]], hasStartOrMethod, START_MESSAGE),
+    ["start"],
+  ),
 );
 export type Event = v.InferOutput<typeof EventSchema>;
 
@@ -123,16 +137,29 @@ export const GroupEntryEventSchema = v.pipe(
   v.looseObject({
     ...eventEntries,
     // draft 3.1.2
-    version: v.exactOptional(v.never('Must not set "version" in an entry of a Group.')),
+    version: v.exactOptional(
+      v.never('Must not set "version" in an entry of a Group.'),
+    ),
   }),
   v.forward(
-    v.partialCheck([["mainLocationId"], ["locations"]], hasNamedLocation, MAIN_LOCATION_MESSAGE),
+    v.partialCheck(
+      [["mainLocationId"], ["locations"]],
+      hasNamedLocation,
+      MAIN_LOCATION_MESSAGE,
+    ),
     ["mainLocationId"],
   ),
   v.forward(
-    v.partialCheck([["endTimeZone"], ["timeZone"]], hasTimeZoneForEnd, END_TIME_ZONE_MESSAGE),
+    v.partialCheck(
+      [["endTimeZone"], ["timeZone"]],
+      hasTimeZoneForEnd,
+      END_TIME_ZONE_MESSAGE,
+    ),
     ["endTimeZone"],
   ),
-  v.forward(v.partialCheck([["start"], ["method"]], hasStartOrMethod, START_MESSAGE), ["start"]),
+  v.forward(
+    v.partialCheck([["start"], ["method"]], hasStartOrMethod, START_MESSAGE),
+    ["start"],
+  ),
 );
 export type GroupEntryEvent = v.InferOutput<typeof GroupEntryEventSchema>;

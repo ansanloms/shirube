@@ -6,12 +6,21 @@ import { Timeline } from "./Timeline.tsx";
 const WIDE_QUERY = "(min-width: 48rem)";
 const PANEL_GAP = 12;
 
-export function Viewer({ title, days }: { title: string; days: TimelineDay[] }) {
-  const [selection, setSelection] = useState<{ pin: number; seq: number } | undefined>(undefined);
+export function Viewer({
+  title,
+  days,
+}: {
+  title: string;
+  days: TimelineDay[];
+}) {
+  const [selection, setSelection] = useState<
+    { pin: number; seq: number } | undefined
+  >(undefined);
   const [open, setOpen] = useState(true);
   const [wide, setWide] = useState(() => window.matchMedia(WIDE_QUERY).matches);
   const panelRef = useRef<HTMLElement>(null);
-  const select = (pin: number) => setSelection((prev) => ({ pin, seq: (prev?.seq ?? 0) + 1 }));
+  const select = (pin: number) =>
+    setSelection((prev) => ({ pin, seq: (prev?.seq ?? 0) + 1 }));
   const pins = useMemo(() => toPins(days), [days]);
 
   useEffect(() => {
@@ -67,7 +76,11 @@ export function Viewer({ title, days }: { title: string; days: TimelineDay[] }) 
             );
           }}
         />
-        <div id="viewer-timeline" className="viewer-panel-body" inert={!wide && !open}>
+        <div
+          id="viewer-timeline"
+          className="viewer-panel-body"
+          inert={!wide && !open}
+        >
           <Timeline
             title={title}
             days={days}

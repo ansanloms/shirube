@@ -26,10 +26,18 @@ const pinIcon = ({ pin, colorIndex }: Pin): L.DivIcon => {
   });
 };
 
-const popupContent = ({ pin, title, label, locationName }: Pin): HTMLElement => {
+const popupContent = ({
+  pin,
+  title,
+  label,
+  locationName,
+}: Pin): HTMLElement => {
   const element = document.createElement("div");
   element.className = "map-popup";
-  element.append(text("div", "map-popup-title", `${pin}. ${title}`), text("div", "", label));
+  element.append(
+    text("div", "map-popup-title", `${pin}. ${title}`),
+    text("div", "", label),
+  );
   if (locationName !== undefined) {
     element.append(text("div", "map-popup-location", locationName));
   }
@@ -77,12 +85,18 @@ export function MapView({
       return;
     }
     const wide = window.matchMedia("(min-width: 48rem)").matches;
-    const map = L.map(container, { zoomControl: false, attributionControl: false }).setView(
-      [36.5, 137.5],
-      5,
-    );
-    L.tileLayer(TILE_URL, { minZoom: 2, maxZoom: 18, attribution: ATTRIBUTION }).addTo(map);
-    L.control.attribution({ position: wide ? "bottomright" : "topright" }).addTo(map);
+    const map = L.map(container, {
+      zoomControl: false,
+      attributionControl: false,
+    }).setView([36.5, 137.5], 5);
+    L.tileLayer(TILE_URL, {
+      minZoom: 2,
+      maxZoom: 18,
+      attribution: ATTRIBUTION,
+    }).addTo(map);
+    L.control
+      .attribution({ position: wide ? "bottomright" : "topright" })
+      .addTo(map);
     if (wide) {
       L.control.zoom({ position: "bottomright" }).addTo(map);
     }
@@ -111,7 +125,9 @@ export function MapView({
     }
     if (pins.length > 0) {
       map.fitBounds(
-        L.latLngBounds(pins.map((pin): L.LatLngTuple => [pin.latitude, pin.longitude])),
+        L.latLngBounds(
+          pins.map((pin): L.LatLngTuple => [pin.latitude, pin.longitude]),
+        ),
         fitOptions(getCoveredRef.current()),
       );
     }
@@ -152,5 +168,12 @@ export function MapView({
     }
   }, [selected, selectedSeq, pins]);
 
-  return <div ref={containerRef} className="map-view" role="region" aria-label="地図" />;
+  return (
+    <div
+      ref={containerRef}
+      className="map-view"
+      role="region"
+      aria-label="地図"
+    />
+  );
 }

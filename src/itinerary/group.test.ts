@@ -5,7 +5,9 @@ import { type ItineraryGroup, ItineraryGroupSchema } from "./group.ts";
 
 const label = (value: unknown): string => {
   const text = JSON.stringify(value) ?? String(value);
-  return text.length > 60 ? `${text.slice(0, 30)}... (${text.length} 文字)` : text;
+  return text.length > 60
+    ? `${text.slice(0, 30)}... (${text.length} 文字)`
+    : text;
 };
 
 const defineCases = (
@@ -26,7 +28,9 @@ const defineCases = (
   }
 };
 
-const issuesOf = (value: unknown): { path: string | undefined; message: string }[] =>
+const issuesOf = (
+  value: unknown,
+): { path: string | undefined; message: string }[] =>
   (v.safeParse(ItineraryGroupSchema, value).issues ?? []).map((issue) => ({
     path: v.getDotPath(issue) ?? undefined,
     message: issue.message,
@@ -73,7 +77,10 @@ const group = {
   entries: [checkpoint],
 };
 
-const withoutKey = (value: Record<string, unknown>, key: string): Record<string, unknown> => {
+const withoutKey = (
+  value: Record<string, unknown>,
+  key: string,
+): Record<string, unknown> => {
   const copy = { ...value };
   delete copy[key];
   return copy;
@@ -87,7 +94,12 @@ defineCases(
     { ...group, entries: [dateOnly, checkpoint, stay] },
     { ...group, keywords: { tentative: true } },
     withoutKey(group, "updated"),
-    { ...group, created: "2024-04-01T00:00:00Z", description: "春の山行", "ansanloms.org:memo": 1 },
+    {
+      ...group,
+      created: "2024-04-01T00:00:00Z",
+      description: "春の山行",
+      "ansanloms.org:memo": 1,
+    },
     { ...group, "example.com:extra": { a: 1 }, other: [1, 2] },
   ],
   [
@@ -117,12 +129,18 @@ defineCases(
 );
 
 test("uid が重複する Event: 2 件目以降に 1 件ずつ issue を出す", () => {
-  const value = { ...group, entries: [checkpoint, stay, checkpoint, dateOnly, checkpoint] };
+  const value = {
+    ...group,
+    entries: [checkpoint, stay, checkpoint, dateOnly, checkpoint],
+  };
   expect(keysOf(value)).toEqual([
     ["entries", 2, "uid"],
     ["entries", 4, "uid"],
   ]);
-  expect(issuesOf(value).map((issue) => issue.path)).toEqual(["entries.2.uid", "entries.4.uid"]);
+  expect(issuesOf(value).map((issue) => issue.path)).toEqual([
+    "entries.2.uid",
+    "entries.4.uid",
+  ]);
 });
 
 test("uid が 3 件重複する Event: 2 件目と 3 件目に issue を出す", () => {
@@ -151,13 +169,17 @@ test("timeZone が異なる Event: 異なる Event それぞれに issue を出�
 
 test("entries[0] の timeZone が文字列でない: timeZone の一致の issue を出さない", () => {
   const value = { ...group, entries: [{ ...checkpoint, timeZone: 1 }, stay] };
-  expect(issuesOf(value).map((issue) => issue.path)).not.toContain("entries.1.timeZone");
+  expect(issuesOf(value).map((issue) => issue.path)).not.toContain(
+    "entries.1.timeZone",
+  );
   expect(issuesOf(value)).not.toHaveLength(0);
 });
 
 test("Event の誤り: 1 つにつき issue が 1 件", () => {
   const value = { ...group, entries: [withoutKey(checkpoint, "keywords")] };
-  expect(issuesOf(value)).toEqual([{ path: "entries.0.keywords", message: "Must be set." }]);
+  expect(issuesOf(value)).toEqual([
+    { path: "entries.0.keywords", message: "Must be set." },
+  ]);
 });
 
 test("Event の誤りとまたぐ検査の誤りが両方ある入力: 両方の issue を出す", () => {
@@ -165,7 +187,10 @@ test("Event の誤りとまたぐ検査の誤りが両方ある入力: 両方の
     ...group,
     entries: [
       checkpoint,
-      withoutKey({ ...stay, uid: checkpoint.uid, timeZone: "Asia/Seoul" }, "keywords"),
+      withoutKey(
+        { ...stay, uid: checkpoint.uid, timeZone: "Asia/Seoul" },
+        "keywords",
+      ),
     ],
   };
   expect(issuesOf(value).map((issue) => issue.path)).toEqual([
@@ -176,26 +201,36 @@ test("Event の誤りとまたぐ検査の誤りが両方ある入力: 両方の
 });
 
 test("uid・title の欠落: Must be set. の issue が 1 件", () => {
-  expect(issuesOf(withoutKey(group, "uid"))).toEqual([{ path: "uid", message: "Must be set." }]);
+  expect(issuesOf(withoutKey(group, "uid"))).toEqual([
+    { path: "uid", message: "Must be set." },
+  ]);
   expect(issuesOf(withoutKey(group, "title"))).toEqual([
     { path: "title", message: "Must be set." },
   ]);
 });
 
 test("uid・title が空文字: Must not be empty. の issue が 1 件", () => {
-  expect(issuesOf({ ...group, uid: "" })).toEqual([{ path: "uid", message: "Must not be empty." }]);
+  expect(issuesOf({ ...group, uid: "" })).toEqual([
+    { path: "uid", message: "Must not be empty." },
+  ]);
   expect(issuesOf({ ...group, title: "" })).toEqual([
     { path: "title", message: "Must not be empty." },
   ]);
 });
 
 test("uid が文字列でない: issue が 1 件", () => {
-  expect(issuesOf({ ...group, uid: 1 }).map((issue) => issue.path)).toEqual(["uid"]);
+  expect(issuesOf({ ...group, uid: 1 }).map((issue) => issue.path)).toEqual([
+    "uid",
+  ]);
 });
 
 test("entries: 欠落・配列でない値・空配列は issue が 1 件", () => {
-  expect(issuesOf(withoutKey(group, "entries")).map((issue) => issue.path)).toEqual(["entries"]);
-  expect(issuesOf({ ...group, entries: "a" }).map((issue) => issue.path)).toEqual(["entries"]);
+  expect(
+    issuesOf(withoutKey(group, "entries")).map((issue) => issue.path),
+  ).toEqual(["entries"]);
+  expect(
+    issuesOf({ ...group, entries: "a" }).map((issue) => issue.path),
+  ).toEqual(["entries"]);
   expect(issuesOf({ ...group, entries: [] })).toEqual([
     { path: "entries", message: "Must not be empty." },
   ]);
@@ -212,7 +247,9 @@ test("型: ItineraryGroup", () => {
   expectTypeOf<ItineraryGroup["uid"]>().toEqualTypeOf<string>();
   expectTypeOf<ItineraryGroup["title"]>().toEqualTypeOf<string>();
   expectTypeOf<ItineraryGroup["version"]>().toEqualTypeOf<"2.0">();
-  expectTypeOf<ItineraryGroup["keywords"]>().toEqualTypeOf<Record<string, true> | undefined>();
+  expectTypeOf<ItineraryGroup["keywords"]>().toEqualTypeOf<
+    Record<string, true> | undefined
+  >();
   expectTypeOf<ItineraryGroup["updated"]>().toEqualTypeOf<string | undefined>();
   expectTypeOf<ItineraryGroup["created"]>().toEqualTypeOf<string | undefined>();
 });

@@ -1,0 +1,40 @@
+telemetry = false
+
+[run]
+bun = true
+
+[lint]
+ignorePatterns = [
+  "src/routeTree.gen.ts",
+  "skills/shirube/scripts/validate.mjs",
+  ".claude/worktrees/",
+]
+typeCheck = true
+
+[lint.rules]
+curly = "error"
+no-restricted-globals = [
+  "error",
+  { name = "Date", message = "Date は使わない。Temporal を使う。" },
+]
+no-restricted-properties = [
+  "error",
+  { object = "globalThis", property = "Date", message = "Date は使わない。Temporal を使う。" },
+  { object = "window", property = "Date", message = "Date は使わない。Temporal を使う。" },
+]
+"@typescript-eslint/no-restricted-types" = [
+  "error",
+  { types = { Date = "Date は使わない。Temporal を使う。" } },
+]
+
+[fmt]
+sortPackageJson = true
+jsdoc = true
+ignorePatterns = [
+  "src/routeTree.gen.ts",
+  "skills/shirube/scripts/validate.mjs",
+  ".claude/worktrees/",
+]
+
+[test]
+root = "src"

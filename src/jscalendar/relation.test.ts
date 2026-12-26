@@ -4,7 +4,9 @@ import { RelationSchema } from "./relation.ts";
 
 const label = (value: unknown): string => {
   const text = JSON.stringify(value) ?? String(value);
-  return text.length > 60 ? `${text.slice(0, 30)}... (${text.length} 文字)` : text;
+  return text.length > 60
+    ? `${text.slice(0, 30)}... (${text.length} 文字)`
+    : text;
 };
 
 const defineCases = (
@@ -59,7 +61,9 @@ defineCases(
 );
 
 test("RelationSchema: relation の __proto__ と constructor は値を検査する", () => {
-  const accepted = JSON.parse('{"relation": {"__proto__": true, "constructor": true}}');
+  const accepted = JSON.parse(
+    '{"relation": {"__proto__": true, "constructor": true}}',
+  );
   expect(v.safeParse(RelationSchema, accepted).success).toBe(true);
   const rejected = JSON.parse('{"relation": {"constructor": false}}');
   expect(v.safeParse(RelationSchema, rejected).success).toBe(false);

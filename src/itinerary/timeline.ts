@@ -1,7 +1,11 @@
 import type { ItineraryKind } from "./event.ts";
 import type { ItineraryItem } from "./item.ts";
 
-export type TimelineRow = { item: ItineraryItem; label: string; pin: number | undefined };
+export type TimelineRow = {
+  item: ItineraryItem;
+  label: string;
+  pin: number | undefined;
+};
 export type TimelineDay = {
   date: Temporal.PlainDate;
   label: string;
@@ -22,20 +26,26 @@ const COLOR_COUNT = 6;
 
 const pad = (value: number): string => String(value).padStart(2, "0");
 
-const clock = (value: Temporal.PlainDateTime): string => `${pad(value.hour)}:${pad(value.minute)}`;
+const clock = (value: Temporal.PlainDateTime): string =>
+  `${pad(value.hour)}:${pad(value.minute)}`;
 
-const monthDay = (value: Temporal.PlainDate): string => `${value.month}/${value.day}`;
+const monthDay = (value: Temporal.PlainDate): string =>
+  `${value.month}/${value.day}`;
 
 export const timeLabel = (time: ItineraryItem["time"]): string => {
   if (time.type === "date") {
-    return time.start.equals(time.end) ? "終日" : `終日 (${monthDay(time.end)} まで)`;
+    return time.start.equals(time.end)
+      ? "終日"
+      : `終日 (${monthDay(time.end)} まで)`;
   }
   const { start, end } = time;
   if (end === undefined) {
     return clock(start);
   }
   if (start.toPlainDate().equals(end.toPlainDate())) {
-    return clock(start) === clock(end) ? clock(start) : `${clock(start)}–${clock(end)}`;
+    return clock(start) === clock(end)
+      ? clock(start)
+      : `${clock(start)}–${clock(end)}`;
   }
   return `${clock(start)}–${monthDay(end.toPlainDate())} ${clock(end)}`;
 };
@@ -55,7 +65,8 @@ const compareInDay = (a: ItineraryItem, b: ItineraryItem): number => {
 
 export const toTimelineDays = (items: ItineraryItem[]): TimelineDay[] => {
   const sorted = items.toSorted(
-    (a, b) => Temporal.PlainDate.compare(startOf(a), startOf(b)) || compareInDay(a, b),
+    (a, b) =>
+      Temporal.PlainDate.compare(startOf(a), startOf(b)) || compareInDay(a, b),
   );
   const groups: { date: Temporal.PlainDate; items: ItineraryItem[] }[] = [];
   for (const item of sorted) {

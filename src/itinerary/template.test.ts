@@ -4,7 +4,10 @@ import { checkItinerary } from "./check.ts";
 import { type ItineraryEvent, KINDS } from "./event.ts";
 
 const template: unknown = JSON.parse(
-  readFileSync(new URL("../../skills/shirube/assets/itinerary.json", import.meta.url), "utf-8"),
+  readFileSync(
+    new URL("../../skills/shirube/assets/itinerary.json", import.meta.url),
+    "utf-8",
+  ),
 );
 
 const entries = (): ItineraryEvent[] => {
@@ -21,14 +24,18 @@ describe("旅程のテンプレート", () => {
   });
 
   test("種別 5 つが全部出てくる", () => {
-    const kinds = new Set(entries().flatMap((entry) => Object.keys(entry.keywords)));
+    const kinds = new Set(
+      entries().flatMap((entry) => Object.keys(entry.keywords)),
+    );
     for (const kind of KINDS) {
       expect(kinds.has(kind)).toBe(true);
     }
   });
 
   test("日付だけの Event がある", () => {
-    expect(entries().some((entry) => entry.showWithoutTime === true)).toBe(true);
+    expect(entries().some((entry) => entry.showWithoutTime === true)).toBe(
+      true,
+    );
   });
 
   test("座標つきの場所がある", () => {
@@ -44,7 +51,8 @@ describe("旅程のテンプレート", () => {
     const found = entries().some((entry) => {
       const locations = Object.values(entry.locations ?? {});
       return (
-        locations.length > 0 && locations.every((location) => location.coordinates === undefined)
+        locations.length > 0 &&
+        locations.every((location) => location.coordinates === undefined)
       );
     });
     expect(found).toBe(true);
@@ -54,10 +62,11 @@ describe("旅程のテンプレート", () => {
     expect(entries().some((entry) => entry.links !== undefined)).toBe(true);
   });
 
-  test.each(["ansanloms.org:cutoff", "ansanloms.org:deadline", "ansanloms.org:proposed"])(
-    "独自プロパティ %s を持つ Event がある",
-    (key) => {
-      expect(entries().some((entry) => entry[key] !== undefined)).toBe(true);
-    },
-  );
+  test.each([
+    "ansanloms.org:cutoff",
+    "ansanloms.org:deadline",
+    "ansanloms.org:proposed",
+  ])("独自プロパティ %s を持つ Event がある", (key) => {
+    expect(entries().some((entry) => entry[key] !== undefined)).toBe(true);
+  });
 });

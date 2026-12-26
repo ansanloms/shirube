@@ -4,7 +4,9 @@ import { LinkSchema } from "./link.ts";
 
 const label = (value: unknown): string => {
   const text = JSON.stringify(value) ?? String(value);
-  return text.length > 60 ? `${text.slice(0, 30)}... (${text.length} 文字)` : text;
+  return text.length > 60
+    ? `${text.slice(0, 30)}... (${text.length} 文字)`
+    : text;
 };
 
 const defineCases = (
@@ -36,11 +38,20 @@ defineCases(
     { href: "tel:+1-555-555-5555" },
     { href: "a:" },
     { href: "A1+-.:x" },
-    { href: "https://example.com/", contentType: "image/png", size: 0, title: "地図" },
+    {
+      href: "https://example.com/",
+      contentType: "image/png",
+      size: 0,
+      title: "地図",
+    },
     { href: "https://example.com/", size: 2 ** 53 - 1 },
     { href: "https://example.com/", rel: "enclosure" },
     { href: "https://example.com/", rel: "icon", display: {} },
-    { href: "https://example.com/", rel: "icon", display: { badge: true, "example.com:x": true } },
+    {
+      href: "https://example.com/",
+      rel: "icon",
+      display: { badge: true, "example.com:x": true },
+    },
     { href: "https://example.com/", "example.com:foo": 1 },
     { href: "https://example.com/", cid: "x" },
   ],
@@ -65,7 +76,11 @@ defineCases(
     { href: "https://example.com/", rel: 1 },
     { href: "https://example.com/", title: 1 },
     { href: "https://example.com/", display: { badge: true } },
-    { href: "https://example.com/", rel: "enclosure", display: { badge: true } },
+    {
+      href: "https://example.com/",
+      rel: "enclosure",
+      display: { badge: true },
+    },
     { href: "https://example.com/", rel: "icon", display: { badge: false } },
     { href: "https://example.com/", rel: "icon", display: { badge: 1 } },
     { href: "https://example.com/", rel: "icon", display: [] },

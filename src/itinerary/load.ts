@@ -1,4 +1,9 @@
-import { type CheckResult, checkItinerary, failure, messageOf } from "./check.ts";
+import {
+  type CheckResult,
+  checkItinerary,
+  failure,
+  messageOf,
+} from "./check.ts";
 
 export type LoadResult =
   | CheckResult
@@ -47,7 +52,9 @@ export const loadItinerary = async (
   try {
     json = await response.json();
   } catch (error) {
-    return failure("json", [`JSON として読み込めませんでした: ${messageOf(error)}`]);
+    return failure("json", [
+      `JSON として読み込めませんでした: ${messageOf(error)}`,
+    ]);
   }
 
   return checkItinerary(json);

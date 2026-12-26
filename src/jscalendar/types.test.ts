@@ -14,8 +14,11 @@ import {
 } from "./types.ts";
 
 const label = (value: unknown): string => {
-  const text = typeof value === "string" ? JSON.stringify(value) : String(value);
-  return text.length > 40 ? `${text.slice(0, 20)}... (${text.length} 文字)` : text;
+  const text =
+    typeof value === "string" ? JSON.stringify(value) : String(value);
+  return text.length > 40
+    ? `${text.slice(0, 20)}... (${text.length} 文字)`
+    : text;
 };
 
 const defineCases = (
@@ -40,8 +43,31 @@ const defineCases = (
 defineCases(
   "IdSchema",
   IdSchema,
-  ["a", "Z", "0", "-", "_", "AZaz09-_", "a8df6573-0474-496d-8496-033ad45d7fea", "a".repeat(255)],
-  ["", "a".repeat(256), "a b", "a.b", "a/b", "a=", "a+b", "あ", "é", "a\n", 1, null, undefined],
+  [
+    "a",
+    "Z",
+    "0",
+    "-",
+    "_",
+    "AZaz09-_",
+    "a8df6573-0474-496d-8496-033ad45d7fea",
+    "a".repeat(255),
+  ],
+  [
+    "",
+    "a".repeat(256),
+    "a b",
+    "a.b",
+    "a/b",
+    "a=",
+    "a+b",
+    "あ",
+    "é",
+    "a\n",
+    1,
+    null,
+    undefined,
+  ],
 );
 
 const utcAccepted = [
@@ -278,7 +304,22 @@ defineCases(
   "VersionSchema",
   VersionSchema,
   ["1.0", "2.0", "0.0", "10.25", "01.002"],
-  ["", "2", "2.", ".0", "2.0.1", "v2.0", "2,0", "-2.0", "2.-1", "2.0 ", " 2.0", "1.0a", "2.0\n", 2],
+  [
+    "",
+    "2",
+    "2.",
+    ".0",
+    "2.0.1",
+    "v2.0",
+    "2,0",
+    "-2.0",
+    "2.-1",
+    "2.0 ",
+    " 2.0",
+    "1.0a",
+    "2.0\n",
+    2,
+  ],
 );
 
 defineCases(
@@ -414,7 +455,9 @@ test("UtcDateTimeSchema と LocalDateTimeSchema は Z の有無で通す値が�
   for (const value of utcAccepted) {
     expect(v.safeParse(UtcDateTimeSchema, value).success).toBe(true);
     expect(v.safeParse(LocalDateTimeSchema, value).success).toBe(false);
-    expect(v.safeParse(LocalDateTimeSchema, value.slice(0, -1)).success).toBe(true);
+    expect(v.safeParse(LocalDateTimeSchema, value.slice(0, -1)).success).toBe(
+      true,
+    );
   }
 });
 
@@ -423,7 +466,17 @@ defineCases(
   "IntSchema",
   IntSchema,
   [0, 1, -1, 1.0, 2 ** 31, -(2 ** 31), 2 ** 53 - 1, -(2 ** 53 - 1)],
-  [2 ** 53, -(2 ** 53), 1.5, -0.5, Number.NaN, Number.POSITIVE_INFINITY, "1", null, undefined],
+  [
+    2 ** 53,
+    -(2 ** 53),
+    1.5,
+    -0.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    "1",
+    null,
+    undefined,
+  ],
 );
 
 // draft 1.5.3
@@ -431,11 +484,23 @@ defineCases(
   "UnsignedIntSchema",
   UnsignedIntSchema,
   [0, 1, 2 ** 32, 2 ** 53 - 1],
-  [-1, 2 ** 53, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "1", null, undefined],
+  [
+    -1,
+    2 ** 53,
+    1.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    "1",
+    null,
+    undefined,
+  ],
 );
 
 test("parseGeoUri: 緯度と経度を数値で返す", () => {
-  expect(parseGeoUri("geo:35.6312,139.0354")).toEqual({ latitude: 35.6312, longitude: 139.0354 });
+  expect(parseGeoUri("geo:35.6312,139.0354")).toEqual({
+    latitude: 35.6312,
+    longitude: 139.0354,
+  });
   expect(parseGeoUri("geo:-33.8688,-151.2093")).toEqual({
     latitude: -33.8688,
     longitude: -151.2093,
@@ -445,13 +510,25 @@ test("parseGeoUri: 緯度と経度を数値で返す", () => {
 });
 
 test("parseGeoUri: 高度とパラメータを読み捨てる", () => {
-  expect(parseGeoUri("geo:35,139,100")).toEqual({ latitude: 35, longitude: 139 });
-  expect(parseGeoUri("geo:35,139;u=5;foo=bar")).toEqual({ latitude: 35, longitude: 139 });
+  expect(parseGeoUri("geo:35,139,100")).toEqual({
+    latitude: 35,
+    longitude: 139,
+  });
+  expect(parseGeoUri("geo:35,139;u=5;foo=bar")).toEqual({
+    latitude: 35,
+    longitude: 139,
+  });
 });
 
 test("parseGeoUri: crs が wgs84 の指定は読む", () => {
-  expect(parseGeoUri("geo:35,139;crs=wgs84")).toEqual({ latitude: 35, longitude: 139 });
-  expect(parseGeoUri("geo:35,139;crs=WGS84;u=3")).toEqual({ latitude: 35, longitude: 139 });
+  expect(parseGeoUri("geo:35,139;crs=wgs84")).toEqual({
+    latitude: 35,
+    longitude: 139,
+  });
+  expect(parseGeoUri("geo:35,139;crs=WGS84;u=3")).toEqual({
+    latitude: 35,
+    longitude: 139,
+  });
 });
 
 test("parseGeoUri: crs が wgs84 以外なら undefined", () => {
@@ -460,7 +537,15 @@ test("parseGeoUri: crs が wgs84 以外なら undefined", () => {
 });
 
 test("parseGeoUri: GeoUriSchema を通らない文字列と範囲外は undefined", () => {
-  for (const value of ["", "geo:", "geo:1", "http:1,2", "geo:90.1,0", "geo:0,180.1", "geo:100,0"]) {
+  for (const value of [
+    "",
+    "geo:",
+    "geo:1",
+    "http:1,2",
+    "geo:90.1,0",
+    "geo:0,180.1",
+    "geo:100,0",
+  ]) {
     expect(parseGeoUri(value), value).toBeUndefined();
   }
 });
@@ -480,6 +565,8 @@ test("parseGeoUri: GeoUriSchema の判定と矛盾しない (wgs84 以外の crs
     "",
   ];
   for (const value of values) {
-    expect(parseGeoUri(value) !== undefined, value).toBe(v.safeParse(GeoUriSchema, value).success);
+    expect(parseGeoUri(value) !== undefined, value).toBe(
+      v.safeParse(GeoUriSchema, value).success,
+    );
   }
 });

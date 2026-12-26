@@ -5,7 +5,9 @@ import { type Group, GroupSchema } from "./group.ts";
 
 const label = (value: unknown): string => {
   const text = JSON.stringify(value) ?? String(value);
-  return text.length > 60 ? `${text.slice(0, 30)}... (${text.length} 文字)` : text;
+  return text.length > 60
+    ? `${text.slice(0, 30)}... (${text.length} 文字)`
+    : text;
 };
 
 const defineCases = (
@@ -26,8 +28,13 @@ const defineCases = (
   }
 };
 
-const paths = (schema: v.GenericSchema, value: unknown): (string | undefined)[] =>
-  (v.safeParse(schema, value).issues ?? []).map((issue) => v.getDotPath(issue) ?? undefined);
+const paths = (
+  schema: v.GenericSchema,
+  value: unknown,
+): (string | undefined)[] =>
+  (v.safeParse(schema, value).issues ?? []).map(
+    (issue) => v.getDotPath(issue) ?? undefined,
+  );
 
 // draft 5.2 の entries の中の Event
 const entry = {
@@ -67,7 +74,12 @@ defineCases(
     minimal,
     { ...minimal, uid: undefined, updated: undefined },
     { ...minimal, created: "2020-01-02T18:23:04Z" },
-    { ...minimal, title: "t", description: "d", descriptionContentType: "text/plain" },
+    {
+      ...minimal,
+      title: "t",
+      description: "d",
+      descriptionContentType: "text/plain",
+    },
     { ...minimal, links: { a: link } },
     { ...minimal, keywords: { a: true }, categories: { b: true } },
     { ...minimal, prodId: 1, locale: 1, color: 1, source: 1 },
@@ -159,25 +171,37 @@ test("GroupSchema: Event でない要素と検査しないプロパティ、ベ�
 });
 
 test("GroupSchema: Event の要素の issue の path は entries・添字・プロパティ名を指す", () => {
-  expect(paths(GroupSchema, withEntries(entry, { ...entry, version: "2.0" }))).toEqual([
-    "entries.1.version",
-  ]);
-  expect(paths(GroupSchema, withEntries({ ...entry, locations: { a: { name: 1 } } }))).toEqual([
-    "entries.0.locations.a.name",
-  ]);
-  expect(paths(GroupSchema, withEntries({ ...entry, uid: undefined }))).toEqual(["entries.0.uid"]);
+  expect(
+    paths(GroupSchema, withEntries(entry, { ...entry, version: "2.0" })),
+  ).toEqual(["entries.1.version"]);
+  expect(
+    paths(
+      GroupSchema,
+      withEntries({ ...entry, locations: { a: { name: 1 } } }),
+    ),
+  ).toEqual(["entries.0.locations.a.name"]);
+  expect(paths(GroupSchema, withEntries({ ...entry, uid: undefined }))).toEqual(
+    ["entries.0.uid"],
+  );
 });
 
 test("GroupSchema: Event の要素の issue は GroupEntryEventSchema の issue のメッセージを保つ", () => {
-  const issues = v.safeParse(GroupSchema, withEntries(entry, { ...entry, version: "2.0" })).issues;
+  const issues = v.safeParse(
+    GroupSchema,
+    withEntries(entry, { ...entry, version: "2.0" }),
+  ).issues;
   expect(issues?.map((issue) => issue.message)).toEqual([
     'Must not set "version" in an entry of a Group.',
   ]);
 });
 
 test("GroupSchema: Event でない要素の issue の path は entries と添字、@type を指す", () => {
-  expect(paths(GroupSchema, withEntries(entry, {}))).toEqual(["entries.1.@type"]);
-  expect(paths(GroupSchema, withEntries({ "@type": 1 }))).toEqual(["entries.0.@type"]);
+  expect(paths(GroupSchema, withEntries(entry, {}))).toEqual([
+    "entries.1.@type",
+  ]);
+  expect(paths(GroupSchema, withEntries({ "@type": 1 }))).toEqual([
+    "entries.0.@type",
+  ]);
   expect(paths(GroupSchema, withEntries(entry, null))).toEqual(["entries.1"]);
   expect(paths(GroupSchema, withEntries("x"))).toEqual(["entries.0"]);
 });
