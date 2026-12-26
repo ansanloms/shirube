@@ -4,8 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --bun vite",
-    "build": "bun run --bun vite build && bun run --bun vite build --config vite.cli.config.ts",
-    "build:cli": "bun run --bun vite build --config vite.cli.config.ts",
+    "build": "bun run --bun vite build",
     "preview": "bun run --bun vite preview"
   },
   "dependencies": {

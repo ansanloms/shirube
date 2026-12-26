@@ -5,7 +5,7 @@
     {
       "name": "shirube",
       "source": "./",
-      "description": "旅程を JSCalendar で書くための約束事と、検査の CLI"
+      "description": "旅程を JSCalendar で書くための約束事と、ビューワで開いて確かめる方法"
     }
   ]
 }
