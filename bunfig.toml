@@ -1,8 +1,5 @@
 telemetry = false
 
-[run]
-bun = true
-
 [lint]
 ignorePatterns = [
   "src/routeTree.gen.ts",
