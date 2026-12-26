@@ -1,11 +1,7 @@
 telemetry = false
 
 [lint]
-ignorePatterns = [
-  "src/routeTree.gen.ts",
-  "skills/shirube/scripts/validate.mjs",
-  ".claude/worktrees/",
-]
+ignorePatterns = ["src/routeTree.gen.ts", ".claude/worktrees/"]
 typeCheck = true
 
 [lint.rules]
@@ -27,11 +23,7 @@ no-restricted-properties = [
 [fmt]
 sortPackageJson = true
 jsdoc = true
-ignorePatterns = [
-  "src/routeTree.gen.ts",
-  "skills/shirube/scripts/validate.mjs",
-  ".claude/worktrees/",
-]
+ignorePatterns = ["src/routeTree.gen.ts", ".claude/worktrees/"]
 
 [test]
 root = "src"

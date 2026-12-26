@@ -5,7 +5,6 @@ WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun ci
 COPY . .
-# CLI の build (vite.cli.config.ts) は含めず、ビューワーだけを build する。
 RUN bun run --bun vite build
 
 # 非 root で 8080 を listen する。既定の設定が / で index.html を返すので、設定は足さない。

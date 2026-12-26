@@ -43,7 +43,7 @@ jobs:
       - name: Build
         run: bun run build
 
-      # ビルドで src/routeTree.gen.ts か skills/shirube/scripts/validate.mjs が変わる場合、コミットされた生成物が古い
+      # ビルドで src/routeTree.gen.ts が変わる場合、コミットされた生成物が古い
       - name: Check for uncommitted changes
         run: |
           git status --porcelain

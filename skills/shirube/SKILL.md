@@ -1,22 +1,17 @@
 ---
 name: shirube
-description: 旅程を JSCalendar 2.0 の JSON で書く・直すときの約束事と、検査の CLI、ビューワで開く方法。旅程の JSON を新しく書くとき、既存の旅程に Event を足す・直すとき、検査のエラーを直すときに使う。行き先や日程を決める進め方は扱わない。
+description: 旅程を JSCalendar 2.0 の JSON で書く・直すときの約束事と、ビューワで開いて確かめる方法。旅程の JSON を新しく書くとき、既存の旅程に Event を足す・直すとき、検査のエラーを直すときに使う。行き先や日程を決める進め方は扱わない。
 ---
 
 # shirube
 
-旅程を JSCalendar 2.0 (RFC 8984 の後継の草案) の JSON で書くための約束事を定める。書いた JSON は同梱の CLI で検査し、shirube のビューワで地図とタイムラインとして表示する。
+旅程を JSCalendar 2.0 (RFC 8984 の後継の草案) の JSON で書くための約束事を定める。書いた JSON は shirube のビューワで開いて確かめ、地図とタイムラインとして表示する。
 
 ## 進め方
 
 1. テンプレート `${CLAUDE_SKILL_DIR}/assets/itinerary.json` を読む。検査を通る旅程の例で、この文書の約束事を一通り含む。
 2. 旅程を 1 つの JSON ファイルに書く。
-3. 検査する。エラーが出たら直し、通るまで繰り返す。
-
-   ```sh
-   node "${CLAUDE_SKILL_DIR}/scripts/validate.mjs" <file>...
-   ```
-
+3. ビューワで開く。画面にエラーが出たら直し、旅程が表示されるまで繰り返す。
 4. 検査を通っても、プロパティ名の綴りは自分で見直す (「検査が見ないもの」節)。
 
 ## 全体の形
@@ -174,22 +169,19 @@ JSCalendar に無い情報は `ansanloms.org:` で始まる次の 3 つのプロ
 
 ## 検査
 
-```sh
-node "${CLAUDE_SKILL_DIR}/scripts/validate.mjs" trip.json
-```
+ビューワは、旅程を読み込むときに検査する。開き方は「ビューワで開く」節に従う。
 
-- 引数に `-` を書くと、標準入力を読む。複数のファイルを並べてよい。
-- 実行には Node 26 以上が要る。
-- 終了コードは全部通れば 0、通らないファイルがあれば 1、使い方の誤りは 2 である。Temporal に対応していない Node で実行したときも 2 になる。
-- 通ると `ok: trip.json (Event 10 件)` と出る。
-- 通らないと、誤りを 1 件 1 行で出す。行の形は `<ファイル>: <場所>: <メッセージ>` である。
+- 通らないと、画面に「旅程を読み込めませんでした」と、その下にエラーの一覧が出る。
+- 旅程の中身の誤りの行は `<場所>: <メッセージ>` の形である。場所を特定できない誤りは、メッセージだけが出る。
 
   ```text
-  trip.json: entries[1].uid: Must not be duplicated.
-  trip.json: entries[3].keywords: Must have exactly one of move, stay, checkpoint, day, task.
+  entries[1].uid: Must not be duplicated.
+  entries[3].keywords: Must have exactly one of move, stay, checkpoint, day, task.
   ```
 
   `entries[3]` は `entries` の 4 番目の Event を指す (0 から数える)。
+
+- ブラウザを操作できない場合は、利用者に開いてもらい、画面のエラーを教えてもらう。
 
 よく出る誤りと直し方は [references/errors.md](references/errors.md) にある。メッセージを読んでも直し方が分からないときに読む。
 
@@ -208,6 +200,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/validate.mjs" trip.json
 
 - ビューワの URL は使う側の環境で決まる。分からなければ利用者に聞く。
 - `src` は `http:` か `https:` の URL で、ビューワからの相対 URL でもよい。
+- 旅程の JSON を置く場所が分からなければ利用者に聞く。利用者に断らずに、旅程を外部のサービスへ置かない。
 - ビューワと別のオリジンに置いた JSON は、置いた側が CORS を許可していないと読めない。
 - 表示には Temporal に対応したブラウザが要る (Chrome 144 以上、Firefox 139 以上、iOS と iPadOS は 27.3 以上)。
 
