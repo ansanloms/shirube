@@ -271,7 +271,7 @@ test("toPins: colorIndex・label・座標・locationName を行から引く", ()
           ...withPosition,
         }),
         timed("b", "2024-05-04T10:30:00", {
-          locations: { a: { coordinates: "geo:35.6,139.0" } },
+          locations: { a: { name: "分岐", coordinates: "geo:35.6,139.0" } },
         }),
       ),
     ),
@@ -293,7 +293,7 @@ test("toPins: colorIndex・label・座標・locationName を行から引く", ()
       longitude: 139,
       title: "b",
       label: "10:30",
-      locationName: undefined,
+      locationName: "分岐",
     },
   ]);
 });

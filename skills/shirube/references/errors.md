@@ -29,14 +29,15 @@
 
 ## 場所とリンク
 
-| メッセージ                                                                   | 原因                                                                 | 直し方                                        |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------- |
-| `Must be a geo URI in the format geo:latitude,longitude.`                    | `geo:` が無い。または経度を先に書いた (緯度が 90 を超える)           | `geo:35.6560,139.0190` の形にする             |
-| `Must match a key in "locations" whose Location has "name".`                 | `mainLocationId` が `locations` に無いキー。または `name` の無い場所 | キーを合わせ、その場所に `name` を書く        |
-| `Must have at least one property other than "@type".`                        | 場所が `{}`                                                          | `name` を書く                                 |
-| `Must be a token registered in the IANA Location Types Registry.`            | `locationTypes` に登録の無い語 (`station`)                           | 登録された語 (`train-station`) にするか、消す |
-| `Must be a string of one or more letters, digits, hyphens, and underscores.` | `locations` や `links` のキーに空白や記号がある                      | 英数字・`-`・`_` だけにする                   |
-| `Must be a URI starting with a scheme.`                                      | `href` が `example.com` のようにスキーム無し                         | `https://` から書く                           |
+| メッセージ                                                                   | 原因                                                                                                                                | 直し方                                        |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `Must be a geo URI in the format geo:latitude,longitude.`                    | `geo:` が無い。または経度を先に書いた (緯度が 90 を超える)                                                                          | `geo:35.6560,139.0190` の形にする             |
+| `Must match a key in "locations" whose Location has "name".`                 | `mainLocationId` が `locations` に無いキー。または `name` の無い場所                                                                | キーを合わせ、その場所に `name` を書く        |
+| `The first Location must have "name" when "mainLocationId" is absent.`       | `mainLocationId` が無く、`locations` の先頭の場所に `name` が無い。`"1"` のように整数として読めるキーは、書いた順に関係なく先に並ぶ | 先頭の場所に `name` を書く                    |
+| `Must have at least one property other than "@type".`                        | 場所が `{}`                                                                                                                         | `name` を書く                                 |
+| `Must be a token registered in the IANA Location Types Registry.`            | `locationTypes` に登録の無い語 (`station`)                                                                                          | 登録された語 (`train-station`) にするか、消す |
+| `Must be a string of one or more letters, digits, hyphens, and underscores.` | `locations` や `links` のキーに空白や記号がある                                                                                     | 英数字・`-`・`_` だけにする                   |
+| `Must be a URI starting with a scheme.`                                      | `href` が `example.com` のようにスキーム無し                                                                                        | `https://` から書く                           |
 
 ## 全体
 

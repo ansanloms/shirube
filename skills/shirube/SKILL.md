@@ -40,13 +40,14 @@ description: 旅程を JSCalendar 2.0 の JSON で書く・直すときの約束
 
 ### Group
 
-| プロパティ | 必須 | 値                                     |
-| ---------- | ---- | -------------------------------------- |
-| `@type`    | 必須 | `"Group"`                              |
-| `version`  | 必須 | `"2.0"`                                |
-| `uid`      | 必須 | 空でない文字列                         |
-| `title`    | 必須 | 空でない文字列。ビューワの見出しになる |
-| `entries`  | 必須 | Event の配列。1 件以上                 |
+| プロパティ | 必須 | 値                                                              |
+| ---------- | ---- | --------------------------------------------------------------- |
+| `@type`    | 必須 | `"Group"`                                                       |
+| `version`  | 必須 | `"2.0"`                                                         |
+| `uid`      | 必須 | 空でない文字列                                                  |
+| `updated`  | 任意 | この Group を最後に書き換えた日時。`YYYY-MM-DDTHH:MM:SSZ` (UTC) |
+| `title`    | 必須 | 空でない文字列。ビューワの見出しになる                          |
+| `entries`  | 必須 | Event の配列。1 件以上                                          |
 
 `entries` には次の条件がある。
 
@@ -130,6 +131,7 @@ Event の場所は `locations` に書き、地図に出す場所を `mainLocatio
 - `locations` のキーは英数字・`-`・`_` だけの文字列にする。
 - `coordinates` は `geo:緯度,経度` で書く。緯度が先である。`geo:` を省かない。
 - `mainLocationId` は `locations` のキーのうち、`name` を持つ場所を指す。
+- `mainLocationId` を書かないときは、`locations` の先頭の場所 (順は下記のビューワでの扱い) が表示に使われるので、その場所に `name` を書く。
 - 座標は実在の地点を調べて書く。分からない場所は `name` だけを書き、座標を推測で埋めない。
 - 場所の種類を書くときは、`locationTypes` に IANA Location Types Registry の語を値 `true` で書く (`{ "train-station": true }`)。`station` のような登録の無い語は書けない。ビューワは種類を表示しない。
 

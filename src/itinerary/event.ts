@@ -71,6 +71,28 @@ const isRangeIfMove = (event: DateOnlyFields): boolean =>
   kindOf(event) !== "move" ||
   (event.duration !== undefined && !isDateOnly(event));
 
+const isObjectInput = (input: unknown): boolean =>
+  typeof input === "object" && input !== null && !Array.isArray(input);
+
+type LocationFields = {
+  readonly mainLocationId?: string | undefined;
+  readonly locations?:
+    | Readonly<Record<string, { readonly name?: string | undefined }>>
+    | undefined;
+};
+
+const hasNamedFirstLocation = ({
+  mainLocationId,
+  locations,
+}: LocationFields): boolean => {
+  const first = Object.values(locations ?? {})[0];
+  return (
+    mainLocationId !== undefined ||
+    !isObjectInput(first) ||
+    typeof first?.name === "string"
+  );
+};
+
 const REQUIRED_MESSAGE = "Must be set.";
 
 const requiredEntry = <TValue>() =>
@@ -111,9 +133,6 @@ const itineraryEntries = v.looseObject(
   },
   notSetMessage,
 );
-
-const isObjectInput = (input: unknown): boolean =>
-  typeof input === "object" && input !== null && !Array.isArray(input);
 
 const REQUIRED_BY_JSCALENDAR = ["uid", "updated"] as const;
 const PLACEHOLDERS: Readonly<
@@ -228,6 +247,14 @@ export const ItineraryEventSchema = v.pipe(
       'Must not be set when "showWithoutTime" is true.',
     ),
     ["ansanloms.org:deadline"],
+  ),
+  v.forward(
+    v.partialCheck(
+      [["mainLocationId"], ["locations"]],
+      hasNamedFirstLocation,
+      'The first Location must have "name" when "mainLocationId" is absent.',
+    ),
+    ["locations"],
   ),
 );
 export type ItineraryEvent = v.InferOutput<typeof ItineraryEventSchema>;

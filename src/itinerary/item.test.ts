@@ -199,13 +199,6 @@ test("場所: name だけの Location は position が undefined", () => {
   });
 });
 
-test("場所: coordinates だけの Location は name が undefined", () => {
-  expect(
-    convert({ ...stay, locations: { a: { coordinates: "geo:35.6,139.0" } } })
-      .location,
-  ).toEqual({ name: undefined, position: { latitude: 35.6, longitude: 139 } });
-});
-
 test("場所: locations が無い、または空なら undefined", () => {
   expect(convert(stay).location).toBeUndefined();
   expect(convert({ ...stay, locations: {} }).location).toBeUndefined();
