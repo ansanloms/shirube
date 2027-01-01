@@ -21,6 +21,22 @@ describe("checkItinerary", () => {
     });
   });
 
+  test("先頭の Location が null の Event は例外を投げず schema を返す", () => {
+    const { mainLocationId: _removed, ...event } = stay as Record<
+      string,
+      unknown
+    >;
+    const result = checkItinerary({
+      ...group,
+      entries: [{ ...event, locations: { a: null } }],
+    });
+    expect(result).toEqual({
+      type: "error",
+      reason: "schema",
+      messages: ["entries[0].locations.a: Must be an object."],
+    });
+  });
+
   test("timeZone が Factory で duration のある Event は convert を返す", () => {
     const result = checkItinerary({
       ...group,

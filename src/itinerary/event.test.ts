@@ -299,6 +299,44 @@ test("ItineraryEventSchema: uid と updated の値の誤りのメッセージは
   ]);
 });
 
+test("ItineraryEventSchema: mainLocationId が無ければ先頭の Location に name が要る", () => {
+  const unnamed = { coordinates: "geo:35.6,139.0" };
+  const named = { name: "山頂" };
+  const input = { ...checkpoint, locations: { a: unnamed, b: named } };
+  expect(messages(input)).toEqual([
+    'locations: The first Location must have "name" when "mainLocationId" is absent.',
+  ]);
+  expect(messages({ ...checkpoint, locations: {} })).toEqual([]);
+  expect(
+    messages({ ...checkpoint, locations: { a: named, b: unnamed } }),
+  ).toEqual([]);
+  expect(messages({ ...input, mainLocationId: "a" })).toEqual([
+    'mainLocationId: Must match a key in "locations" whose Location has "name".',
+  ]);
+});
+
+test.each([null, 1, "x"])(
+  "ItineraryEventSchema: 先頭の Location が %s なら型の issue だけが出る",
+  (value) => {
+    expect(messages({ ...checkpoint, locations: { a: value } })).toEqual([
+      "locations.a: Must be an object.",
+    ]);
+  },
+);
+
+test("ItineraryEventSchema: 整数として読めるキーの Location が先頭になる", () => {
+  const unnamed = { coordinates: "geo:35.6,139.0" };
+  const named = { name: "山頂" };
+  expect(
+    messages({ ...checkpoint, locations: { start: named, "1": unnamed } }),
+  ).toEqual([
+    'locations: The first Location must have "name" when "mainLocationId" is absent.',
+  ]);
+  expect(
+    messages({ ...checkpoint, locations: { "1": named, start: unnamed } }),
+  ).toEqual([]);
+});
+
 test("ItineraryEvent の型は必須のプロパティを undefined なしの型にする", () => {
   expectTypeOf<ItineraryEvent["timeZone"]>().toEqualTypeOf<string>();
   expectTypeOf<ItineraryEvent["title"]>().toEqualTypeOf<string>();
